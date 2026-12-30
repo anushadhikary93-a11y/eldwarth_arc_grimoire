@@ -2157,6 +2157,33 @@
     font-size: 10.5px;
     color: var(--text-muted);
   }
+  .preset-mult-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding: 7px 10px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .preset-mult-bar .mult-pill {
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-input);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .preset-mult-bar .mult-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0d14;
+  }
   @media (max-width: 720px) {
     .xp-reward-grid { grid-template-columns: 1fr; }
     .sandbox-pool-strip { grid-template-columns: 1fr; }
@@ -2774,8 +2801,8 @@ SPD + 40%  |  prev + 25%  |  L1 * 1.25  |  M1 + 50%  |  // comment</div>
     statusTemplate: '***"{name}"***\n{damage_line}\n{duration_line}\n{note_line}',
     progression: {
       gradeIdx: 0, rankIdx: 1, level: 8, currentXp: 8931, requiredXp: 26519, lifetimeXp: 8931,
-      baseLevelsRank1: 10, levelsStepPerRank: 5, hyperUps: 0,
-      levelMult: 1.2, rankMult: 2.0, gradeMult: 3.5,
+      baseXp: 200, baseLevelsRank1: 10, levelsStepPerRank: 5, hyperUps: 0,
+      levelMult: 1.3, rankMult: 2.0, gradeMult: 3.5,
       autoAddPoints: true, basePhysPts: 350, baseMagPts: 300, baseAppPts: 300, rankPtMult: 1.5
     },
     changeLog: [],
@@ -2954,6 +2981,7 @@ prev + 25%
   let profilePreviewOpen = false;
   let logFilterType = 'all';
   let presetBuilderOpen = false;
+  let profilePresetMult = 1;
   let builderRules = [{ statKey: 'SPD', mode: 'flat', amount: 300 }];
   let lastStatDiffEntry = null;
 
@@ -3005,9 +3033,10 @@ prev + 25%
     if (st.group === 'application') return 'application';
     return 'physical';
   }
-  function applyStatPreset(presetId) {
+  function applyStatPreset(presetId, mult) {
     const preset = (state.statPresets || []).find(p => p.id === presetId);
     if (!preset || !Array.isArray(preset.rules) || !preset.rules.length) return;
+    const times = Math.max(1, Math.min(100, Math.floor(Number(mult) || 1)));
     syncDerivedCoreStats();
     const pr = state.profile;
     const startPools = Object.assign({}, pr.points);
@@ -3016,29 +3045,37 @@ prev + 25%
 
     const diffs = [];
     let anyChanged = false;
+    let appliedPasses = 0;
 
-    preset.rules.forEach(rule => {
-      const st = pr.stats.find(s => s.key === rule.statKey);
-      if (!st || st.key === 'HP' || st.key === 'BP') return;
-      const poolKey = getStatPoolKey(st);
-      const rawAmt = Number(rule.amount) || 0;
-      if (rawAmt === 0) return;
+    for (let pass = 0; pass < times; pass++) {
+      const passStartPools = Object.assign({}, pr.points);
+      let passChanged = false;
+      preset.rules.forEach(rule => {
+        const st = pr.stats.find(s => s.key === rule.statKey);
+        if (!st || st.key === 'HP' || st.key === 'BP') return;
+        const poolKey = getStatPoolKey(st);
+        const rawAmt = Number(rule.amount) || 0;
+        if (rawAmt === 0) return;
 
-      let delta = rule.mode === 'pct'
-        ? Math.floor((Number(startPools[poolKey]) || 0) * (rawAmt / 100))
-        : Math.floor(rawAmt);
-      if (delta === 0) return;
+        let delta = rule.mode === 'pct'
+          ? Math.floor((Number(passStartPools[poolKey]) || 0) * (rawAmt / 100) + 1e-9)
+          : Math.floor(rawAmt);
+        if (delta === 0) return;
 
-      if (preset.spendPoints && delta > 0) {
-        const avail = Math.max(0, Math.floor(Number(pr.points[poolKey]) || 0));
-        if (avail <= 0) return;
-        delta = Math.min(delta, avail);
-        pr.points[poolKey] = avail - delta;
-      }
+        if (preset.spendPoints && delta > 0) {
+          const avail = Math.max(0, Math.floor(Number(pr.points[poolKey]) || 0));
+          if (avail <= 0) return;
+          delta = Math.min(delta, avail);
+          pr.points[poolKey] = avail - delta;
+        }
 
-      st.base = Math.max(0, Math.floor(Number(st.base) || 0) + delta);
-      anyChanged = true;
-    });
+        st.base = Math.max(0, Math.floor(Number(st.base) || 0) + delta);
+        passChanged = true;
+        anyChanged = true;
+      });
+      if (passChanged) appliedPasses++;
+      else break;
+    }
 
     if (!anyChanged) {
       showToast('Not enough points in pool (or 0 change)');
@@ -3063,9 +3100,10 @@ prev + 25%
       }
     });
 
-    lastStatDiffEntry = pushChangeLog('preset', `Button: ${preset.name}`, diffs);
+    const multTag = times > 1 ? ` ×${appliedPasses}` : '';
+    lastStatDiffEntry = pushChangeLog('preset', `Button: ${preset.name}${multTag}`, diffs);
     saveState(); render();
-    showToast(`Applied "${preset.name}" (${diffs.length} updates)`);
+    showToast(`Applied "${preset.name}"${multTag} (${diffs.length} updates)`);
   }
   const statusEditOpen = new Set();
   let movesMobileEditorOpen = false;
@@ -3681,6 +3719,101 @@ prev + 25%
     const r = clamped % XP_RANKS.length;
     return `${XP_GRADES[g]} ${XP_RANKS[r]}`;
   }
+  function getCanonicalRequiredXp(pr, targetG, targetR, targetLvl) {
+    const tg = targetG !== undefined ? targetG : Math.max(0, Math.floor(Number(pr.gradeIdx) || 0));
+    const tr = targetR !== undefined ? targetR : Math.max(0, Math.floor(Number(pr.rankIdx) || 0));
+    const targetTotal = tg * XP_RANKS.length + tr;
+    const maxAtTarget = getMaxLevelForRank(pr, targetTotal);
+    const tl = Math.max(1, Math.min(maxAtTarget, Math.floor(Number(targetLvl !== undefined ? targetLvl : pr.level) || 1)));
+    const lm = Number(pr.levelMult) || 1.3;
+    const rm = Number(pr.rankMult) || 2.0;
+    const gm = Number(pr.gradeMult) || 3.5;
+    let req = Math.max(1, Math.floor(Number(pr.baseXp) || 200));
+    let g = 0, r = 0, lvl = 1, guard = 0;
+    while ((g * XP_RANKS.length + r < targetTotal || (g * XP_RANKS.length + r === targetTotal && lvl < tl)) && guard < 10000) {
+      guard++;
+      const curTr = g * XP_RANKS.length + r;
+      const maxL = getMaxLevelForRank(pr, curTr);
+      if (lvl >= maxL) {
+        lvl = 1;
+        if (r + 1 >= XP_RANKS.length) {
+          r = 0; g++;
+          req = Math.max(1, Math.floor(req * gm + 1e-9));
+        } else {
+          r++;
+          req = Math.max(1, Math.floor(req * rm + 1e-9));
+        }
+      } else {
+        lvl++;
+        req = Math.max(1, Math.floor(req * lm + 1e-9));
+      }
+    }
+    return req;
+  }
+  function forceLevelUpOne() {
+    const pr = state.progression;
+    syncProfileFromXp();
+    const curTotalRank = getTotalRankIndex(pr);
+    const maxTotalRank = XP_GRADES.length * XP_RANKS.length - 1;
+    const maxL = getMaxLevelForRank(pr, curTotalRank);
+    if (pr.level >= maxL && curTotalRank >= maxTotalRank) {
+      return { didAdvance: false, didRankUp: false, reward: { physical: 0, magical: 0, application: 0 } };
+    }
+    const beforeGrade = state.profile.grade;
+    const beforeXpStr = `${fmtNum(pr.currentXp)}/${fmtNum(pr.requiredXp)}`;
+    saveProfileSnapshot(`Pre-Level Up (${beforeGrade})`);
+
+    let didRankUp = false;
+    let didGradeUp = false;
+    if (pr.level >= maxL) {
+      didRankUp = true;
+      pr.level = 1;
+      if (pr.rankIdx + 1 >= XP_RANKS.length) {
+        pr.rankIdx = 0;
+        pr.gradeIdx = Math.min(XP_GRADES.length - 1, pr.gradeIdx + 1);
+        didGradeUp = true;
+        pr.requiredXp = Math.max(1, Math.floor(pr.requiredXp * (Number(pr.gradeMult) || 3.5) + 1e-9));
+      } else {
+        pr.rankIdx += 1;
+        pr.requiredXp = Math.max(1, Math.floor(pr.requiredXp * (Number(pr.rankMult) || 2.0) + 1e-9));
+      }
+    } else {
+      pr.level += 1;
+      pr.requiredXp = Math.max(1, Math.floor(pr.requiredXp * (Number(pr.levelMult) || 1.3) + 1e-9));
+    }
+
+    const reward = didRankUp ? getRankUpPointRewards(pr, curTotalRank) : getLevelUpPointRewards(pr, curTotalRank);
+    const ptsAdded = { physical: 0, magical: 0, application: 0 };
+    if (pr.autoAddPoints !== false) {
+      state.profile.points.physical = (Number(state.profile.points.physical) || 0) + reward.physical;
+      state.profile.points.magical = (Number(state.profile.points.magical) || 0) + reward.magical;
+      state.profile.points.application = (Number(state.profile.points.application) || 0) + reward.application;
+      ptsAdded.physical = reward.physical;
+      ptsAdded.magical = reward.magical;
+      ptsAdded.application = reward.application;
+    }
+
+    syncProfileFromXp();
+    const xpDiffs = [
+      { label: 'XP Bar (Kept)', from: beforeXpStr, to: `${fmtNum(pr.currentXp)}/${fmtNum(pr.requiredXp)}` },
+      { label: 'Rank / Level', from: beforeGrade, to: state.profile.grade }
+    ];
+    if (ptsAdded.physical || ptsAdded.magical || ptsAdded.application) {
+      xpDiffs.push({
+        label: didRankUp ? 'Rank-Up 5× Bonus' : 'Level-Up Pts',
+        from: '0',
+        to: `+${fmtNum(ptsAdded.physical)}P / +${fmtNum(ptsAdded.magical)}M / +${fmtNum(ptsAdded.application)}A`
+      });
+      xpDiffs.push({ label: 'Phys Pool', from: fmtNum((state.profile.points.physical || 0) - ptsAdded.physical), to: fmtNum(state.profile.points.physical || 0) });
+      xpDiffs.push({ label: 'Mag Pool', from: fmtNum((state.profile.points.magical || 0) - ptsAdded.magical), to: fmtNum(state.profile.points.magical || 0) });
+      xpDiffs.push({ label: 'App Pool', from: fmtNum((state.profile.points.application || 0) - ptsAdded.application), to: fmtNum(state.profile.points.application || 0) });
+    }
+    const title = didRankUp
+      ? `Manual RANK UP → ${state.profile.grade} (XP kept)`
+      : `Manual +1 Level Up → ${state.profile.grade} (XP kept)`;
+    pushChangeLog('xp', title, xpDiffs);
+    return { didAdvance: true, didRankUp, didGradeUp, reward: ptsAdded };
+  }
   function formatGradeRank(pr) {
     const g = Math.max(0, Math.min(XP_GRADES.length - 1, Math.floor(Number(pr.gradeIdx) || 0)));
     const r = Math.max(0, Math.min(XP_RANKS.length - 1, Math.floor(Number(pr.rankIdx) || 0)));
@@ -3745,7 +3878,7 @@ prev + 25%
         } else {
           pr.level += 1;
           levelsGained += 1;
-          pr.requiredXp = Math.max(1, Math.floor(pr.requiredXp * (Number(pr.levelMult) || 1.2)));
+          pr.requiredXp = Math.max(1, Math.floor(pr.requiredXp * (Number(pr.levelMult) || 1.3) + 1e-9));
         }
 
         if (pr.autoAddPoints !== false) {
@@ -3797,7 +3930,7 @@ prev + 25%
         if (!isUndoingRank) {
           levelsGained -= 1;
           pr.level -= 1;
-          pr.requiredXp = Math.max(1, Math.round(pr.requiredXp / (Number(pr.levelMult) || 1.2)));
+          pr.requiredXp = Math.max(1, Math.round(pr.requiredXp / (Number(pr.levelMult) || 1.3)));
         } else {
           ranksGained -= 1;
           if (pr.rankIdx > 0) {
@@ -4837,6 +4970,7 @@ prev + 25%
               <button type="button" class="sm" data-xp-quick="5000">+5,000</button>
               <button type="button" class="sm" data-xp-quick="10000">+10,000</button>
               <button type="button" class="sm" data-xp-quick="25000">+25,000</button>
+              <button type="button" class="sm primary" id="btnForceLvlUp" title="Advance 1 level without changing current XP (only raises the XP threshold)">${isRankUpNext ? '+1 Rank Up (Keep XP)' : '+1 Level Up (Keep XP)'}</button>
               <button type="button" class="sm danger" id="btnHyperUp" style="margin-left:auto;">Hyper Up</button>
             </div>
             <label class="row xs muted" style="gap:6px; margin-top:10px; cursor:pointer;">
@@ -4876,12 +5010,20 @@ prev + 25%
               </div>
             </div>
             <div class="field"><label>Current XP</label><input type="number" id="xpCur" class="mono" value="${pr.currentXp}" min="0"></div>
-            <div class="field"><label>Required XP</label><input type="number" id="xpReq" class="mono" value="${pr.requiredXp}" min="1"></div>
+            <div class="field"><label>Required XP (Curve: ${fmtNum(getCanonicalRequiredXp(pr))})</label><input type="number" id="xpReq" class="mono" value="${pr.requiredXp}" min="1"></div>
+            <div class="field"><label>Base XP (Unranked I Lvl.1)</label><input type="number" id="xpBase" class="mono" value="${pr.baseXp || 200}" min="1"></div>
             <div class="field"><label>Level Up XP Mult</label><input type="number" id="xpLM" class="mono" step="0.1" value="${pr.levelMult}"></div>
             <div class="field"><label>Rank Up XP Mult</label><input type="number" id="xpRM" class="mono" step="0.1" value="${pr.rankMult}"></div>
             <div class="field"><label>Grade Up XP Mult</label><input type="number" id="xpGM" class="mono" step="0.1" value="${pr.gradeMult}"></div>
             <div class="field"><label>Point Mult / Rank</label><input type="number" id="xpPtMult" class="mono" step="0.1" value="${pr.rankPtMult || 1.5}"></div>
             <div class="field"><label>Hyper Ups</label><input type="number" id="xpHyp" class="mono" value="${pr.hyperUps}" min="0"></div>
+          </div>
+          <div class="row-between" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); gap:8px; flex-wrap:wrap;">
+            <span class="xs muted">Curve from Unranked I Lvl.1 (${fmtNum(pr.baseXp || 200)} XP × ${pr.levelMult}×/lvl · ${pr.rankMult}×/rank): <strong class="mono" style="color:var(--text);">${fmtNum(getCanonicalRequiredXp(pr))} XP</strong></span>
+            <div class="row" style="gap:6px;">
+              ${Number(pr.levelMult) !== 1.3 ? '<button type="button" class="sm primary" id="btnFixMult13">Set 1.3× Mult</button>' : ''}
+              <button type="button" class="sm" id="btnSyncXpCurve">Sync Required XP to Curve</button>
+            </div>
           </div>
         </div>
       </div>`;
@@ -4913,7 +5055,26 @@ prev + 25%
     };
     container.querySelector('#btnAwardXp').addEventListener('click', () => { const v = parseInt(container.querySelector('#xpAddInput').value, 10) || 0; if (v !== 0) award(v); });
     container.querySelectorAll('[data-xp-quick]').forEach(btn => btn.addEventListener('click', () => award(parseInt(btn.dataset.xpQuick, 10))));
-    container.querySelector('#btnHyperUp').addEventListener('click', () => { pr.hyperUps = (pr.hyperUps || 0) + 1; pr.gradeIdx = 0; pr.rankIdx = 0; pr.level = 1; pr.currentXp = 0; pr.requiredXp = 1000; syncProfileFromXp(); saveState(); render(); showToast(`Hyper Up x${pr.hyperUps}!`); });
+    container.querySelector('#btnForceLvlUp').addEventListener('click', () => {
+      const res = forceLevelUpOne();
+      if (!res.didAdvance) { showToast('Already at max rank & level!'); return; }
+      saveState(); render();
+      const ptsTxt = res.reward.physical > 0 ? ` (+${fmtNum(res.reward.physical)}P / +${fmtNum(res.reward.magical)}M / +${fmtNum(res.reward.application)}A)` : '';
+      showToast(`${res.didRankUp ? 'RANK UP' : '+1 Level Up'} → ${state.profile.grade} (XP kept: ${fmtNum(pr.currentXp)}/${fmtNum(pr.requiredXp)})${ptsTxt}`);
+    });
+    const btnFix13 = container.querySelector('#btnFixMult13');
+    if (btnFix13) btnFix13.addEventListener('click', () => {
+      pr.levelMult = 1.3;
+      pr.baseXp = pr.baseXp || 200;
+      saveState(); render(); showToast('Level-Up XP multiplier updated to 1.3×');
+    });
+    container.querySelector('#btnSyncXpCurve').addEventListener('click', () => {
+      const expected = getCanonicalRequiredXp(pr);
+      pr.requiredXp = expected;
+      syncProfileFromXp(); saveState(); render();
+      showToast(`Required XP synced to curve: ${fmtNum(expected)} XP`);
+    });
+    container.querySelector('#btnHyperUp').addEventListener('click', () => { pr.hyperUps = (pr.hyperUps || 0) + 1; pr.gradeIdx = 0; pr.rankIdx = 0; pr.level = 1; pr.currentXp = 0; pr.requiredXp = pr.baseXp || 200; syncProfileFromXp(); saveState(); render(); showToast(`Hyper Up x${pr.hyperUps}!`); });
     container.querySelector('#btnCopyXp').addEventListener('click', () => copyText(xpCopyText, 'XP summary copied!'));
     container.querySelector('#chkAutoPts').addEventListener('change', e => { pr.autoAddPoints = e.target.checked; saveState(); });
     container.querySelector('#xpGrade').addEventListener('change', e => { pr.gradeIdx = Number(e.target.value) || 0; syncProfileFromXp(); saveState(); render(); });
@@ -4929,7 +5090,7 @@ prev + 25%
     bindNum('xpLvl', 'level', 1, maxLvl);
     bindNum('xpBaseLvls', 'baseLevelsRank1', 1, 100);
     bindNum('xpStepLvls', 'levelsStepPerRank', 0, 50);
-    bindNum('xpCur', 'currentXp', 0); bindNum('xpReq', 'requiredXp', 1);
+    bindNum('xpCur', 'currentXp', 0); bindNum('xpReq', 'requiredXp', 1); bindNum('xpBase', 'baseXp', 1);
     bindNum('xpLM', 'levelMult', 1); bindNum('xpRM', 'rankMult', 1); bindNum('xpGM', 'gradeMult', 1);
     bindNum('xpPtMult', 'rankPtMult', 1); bindNum('xpHyp', 'hyperUps', 0);
   }
@@ -5203,13 +5364,25 @@ prev + 25%
             </div>
             <button type="button" class="sm ${presetBuilderOpen ? 'active' : 'primary'}" id="btnTogglePresetBuilder">${presetBuilderOpen ? 'Close Builder' : '+ New Button'}</button>
           </div>
+          <div class="preset-mult-bar">
+            <span class="xs muted" style="font-weight:600;">Apply Multiplier:</span>
+            ${[1, 2, 3, 5, 10].map(m => `<button type="button" class="mult-pill ${profilePresetMult === m ? 'active' : ''}" data-prof-mult="${m}">×${m}</button>`).join('')}
+            <div class="row" style="gap:4px; margin-left:auto;">
+              <span class="xs muted">Custom ×</span>
+              <input type="number" id="profMultInput" class="mono small" min="1" max="100" value="${profilePresetMult}" style="width:62px; padding:3px 6px;">
+            </div>
+          </div>
           <div class="preset-btn-grid">
             ${(state.statPresets || []).map(p => {
-              const summary = (p.rules || []).map(r => `${r.amount >= 0 ? '+' : ''}${r.amount}${r.mode === 'pct' ? '%' : ''} ${r.statKey}`).join(' · ');
+              const summary = (p.rules || []).map(r => {
+                if (r.mode === 'pct') return `${r.amount >= 0 ? '+' : ''}${r.amount}% ${r.statKey}${profilePresetMult > 1 ? ' (×' + profilePresetMult + ')' : ''}`;
+                const tot = Math.floor(Number(r.amount) || 0) * profilePresetMult;
+                return `${tot >= 0 ? '+' : ''}${fmtNum(tot)} ${r.statKey}`;
+              }).join(' · ');
               return `
                 <div class="alloc-btn-wrap">
                   <button type="button" class="alloc-btn-main" data-run-preset="${escHtml(p.id)}">
-                    <span class="alloc-btn-name">${escHtml(p.name)}</span>
+                    <span class="alloc-btn-name">${escHtml(p.name)}${profilePresetMult > 1 ? ` <span class="badge ok mono" style="margin-left:4px;">×${profilePresetMult}</span>` : ''}</span>
                     <span class="alloc-btn-meta">${escHtml(summary)}${p.spendPoints ? '' : ' (No pool cost)'}</span>
                   </button>
                   <button type="button" class="alloc-btn-del" data-del-preset="${escHtml(p.id)}" title="Delete button">${ICO.trash}</button>
@@ -5374,7 +5547,14 @@ prev + 25%
     });
 
     // Quick Stat Allocation Buttons & Builder
-    container.querySelectorAll('[data-run-preset]').forEach(btn => btn.addEventListener('click', () => applyStatPreset(btn.dataset.runPreset)));
+    container.querySelectorAll('[data-prof-mult]').forEach(btn => btn.addEventListener('click', () => {
+      profilePresetMult = Math.max(1, Math.min(100, Number(btn.dataset.profMult) || 1)); render();
+    }));
+    const profMultIn = container.querySelector('#profMultInput');
+    if (profMultIn) profMultIn.addEventListener('change', () => {
+      profilePresetMult = Math.max(1, Math.min(100, Math.floor(Number(profMultIn.value) || 1))); render();
+    });
+    container.querySelectorAll('[data-run-preset]').forEach(btn => btn.addEventListener('click', () => applyStatPreset(btn.dataset.runPreset, profilePresetMult)));
     container.querySelectorAll('[data-del-preset]').forEach(btn => btn.addEventListener('click', () => {
       state.statPresets = (state.statPresets || []).filter(p => p.id !== btn.dataset.delPreset);
       saveState(); render(); showToast('Custom button removed');
@@ -5518,7 +5698,8 @@ prev + 25%
       targetRankIdx: pr.rankIdx,
       targetLevel: pr.level,
       addedBase: {},
-      bonusDmgPct: 0
+      bonusDmgPct: 0,
+      presetMult: 1
     };
   }
 
@@ -5620,6 +5801,57 @@ prev + 25%
     env.FINAL_LF = env.LF;
 
     return { sim, totalPool, spent, remPool, cloneStats, env };
+  }
+
+  function applyStatPresetToSandbox(presetId, mult) {
+    if (!sandboxState) initSandboxFromCurrent();
+    const preset = (state.statPresets || []).find(p => p.id === presetId);
+    if (!preset || !Array.isArray(preset.rules) || !preset.rules.length) return;
+    const times = Math.max(1, Math.min(100, Math.floor(Number(mult) || 1)));
+    const { remPool, cloneStats } = buildSandboxEnvAndStats();
+    const liveRem = Object.assign({}, remPool);
+    const addedSummary = {};
+    let anyChanged = false;
+    let appliedPasses = 0;
+
+    for (let pass = 0; pass < times; pass++) {
+      const passPools = Object.assign({}, liveRem);
+      let passChanged = false;
+      preset.rules.forEach(rule => {
+        const st = cloneStats.find(x => x.key === rule.statKey);
+        if (!st || st.key === 'HP' || st.key === 'BP') return;
+        const poolKey = getStatPoolKey(st);
+        const rawAmt = Number(rule.amount) || 0;
+        if (rawAmt === 0) return;
+
+        let delta = rule.mode === 'pct'
+          ? Math.floor((Number(passPools[poolKey]) || 0) * (rawAmt / 100) + 1e-9)
+          : Math.floor(rawAmt);
+        if (delta === 0) return;
+
+        if (preset.spendPoints && delta > 0) {
+          const avail = Math.max(0, Math.floor(Number(liveRem[poolKey]) || 0));
+          if (avail <= 0) return;
+          delta = Math.min(delta, avail);
+          liveRem[poolKey] = avail - delta;
+        }
+
+        sandboxState.addedBase[st.key] = Math.max(0, (Number(sandboxState.addedBase[st.key]) || 0) + delta);
+        addedSummary[st.key] = (addedSummary[st.key] || 0) + delta;
+        passChanged = true;
+        anyChanged = true;
+      });
+      if (passChanged) appliedPasses++;
+      else break;
+    }
+
+    if (!anyChanged) {
+      showToast('Not enough simulated points left in Build Lab pool');
+      return;
+    }
+    const diffStr = Object.entries(addedSummary).map(([k, v]) => `${v >= 0 ? '+' : ''}${fmtNum(v)} ${k}`).join(', ');
+    render();
+    showToast(`Lab: Applied "${preset.name}"${times > 1 ? ' ×' + appliedPasses : ''} (${diffStr})`);
   }
 
   function renderSandbox(container) {
@@ -5808,6 +6040,43 @@ prev + 25%
             </div>
           </div>
 
+          <!-- Quick Stat Allocation Buttons (Isolated to Build Lab) -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:8px;">
+              <div>
+                <div class="card-title">${ICO.bolt} Quick Stat Allocation Buttons (Lab Only)</div>
+                <div class="xs muted">Uses your saved Profile buttons strictly inside Build Lab — never modifies your real sheet.</div>
+              </div>
+              <span class="badge mono">${(state.statPresets || []).length} buttons</span>
+            </div>
+            <div class="preset-mult-bar">
+              <span class="xs muted" style="font-weight:600;">Multiplier:</span>
+              ${[1, 2, 3, 5, 10].map(m => `<button type="button" class="mult-pill ${(sandboxState.presetMult || 1) === m ? 'active' : ''}" data-sb-mult="${m}">×${m}</button>`).join('')}
+              ${sim.levelsSim > 1 ? `<button type="button" class="mult-pill ${(sandboxState.presetMult || 1) === sim.levelsSim ? 'active' : ''}" data-sb-mult="${sim.levelsSim}" title="Match simulated level-ups">Match Lvls (×${sim.levelsSim})</button>` : ''}
+              <div class="row" style="gap:4px; margin-left:auto;">
+                <span class="xs muted">Custom ×</span>
+                <input type="number" id="sbMultInput" class="mono small" min="1" max="100" value="${sandboxState.presetMult || 1}" style="width:62px; padding:3px 6px;">
+              </div>
+            </div>
+            <div class="preset-btn-grid">
+              ${(state.statPresets || []).map(p => {
+                const sbMult = sandboxState.presetMult || 1;
+                const summary = (p.rules || []).map(r => {
+                  if (r.mode === 'pct') return `${r.amount >= 0 ? '+' : ''}${r.amount}% ${r.statKey}${sbMult > 1 ? ' (×' + sbMult + ')' : ''}`;
+                  const tot = Math.floor(Number(r.amount) || 0) * sbMult;
+                  return `${tot >= 0 ? '+' : ''}${fmtNum(tot)} ${r.statKey}`;
+                }).join(' · ');
+                return `
+                  <div class="alloc-btn-wrap">
+                    <button type="button" class="alloc-btn-main" data-sb-run-preset="${escHtml(p.id)}">
+                      <span class="alloc-btn-name">${escHtml(p.name)}${sbMult > 1 ? ` <span class="badge ok mono" style="margin-left:4px;">×${sbMult}</span>` : ''}</span>
+                      <span class="alloc-btn-meta">${escHtml(summary)}${p.spendPoints ? '' : ' (No pool cost)'}</span>
+                    </button>
+                  </div>`;
+              }).join('') || '<span class="xs muted">No custom buttons saved yet — create them in the Profile tab.</span>'}
+            </div>
+          </div>
+
           <!-- Stat Allocator -->
           ${allocHtml}
         </div>
@@ -5878,6 +6147,16 @@ prev + 25%
     }));
     container.querySelectorAll('[data-sb-clr]').forEach(btn => btn.addEventListener('click', () => {
       sandboxState.addedBase[btn.dataset.sbClr] = 0; render();
+    }));
+    container.querySelectorAll('[data-sb-mult]').forEach(btn => btn.addEventListener('click', () => {
+      sandboxState.presetMult = Math.max(1, Math.min(100, Number(btn.dataset.sbMult) || 1)); render();
+    }));
+    const sbMultIn = container.querySelector('#sbMultInput');
+    if (sbMultIn) sbMultIn.addEventListener('change', () => {
+      sandboxState.presetMult = Math.max(1, Math.min(100, Math.floor(Number(sbMultIn.value) || 1))); render();
+    });
+    container.querySelectorAll('[data-sb-run-preset]').forEach(btn => btn.addEventListener('click', () => {
+      applyStatPresetToSandbox(btn.dataset.sbRunPreset, sandboxState.presetMult || 1);
     }));
     container.querySelector('#sbBonusPct').addEventListener('change', e => { sandboxState.bonusDmgPct = Number(e.target.value) || 0; render(); });
     container.querySelectorAll('[data-sb-bpct]').forEach(btn => btn.addEventListener('click', () => { sandboxState.bonusDmgPct = Number(btn.dataset.sbBpct) || 0; render(); }));
