@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -3565,6 +3566,14 @@ prev + 25%
       application: Math.floor((Number(pr.baseAppPts) || 300) * mult)
     };
   }
+  function getRankUpPointRewards(pr, completedTotalRankIdx) {
+    const baseRew = getLevelUpPointRewards(pr, completedTotalRankIdx);
+    return {
+      physical: baseRew.physical * 5,
+      magical: baseRew.magical * 5,
+      application: baseRew.application * 5
+    };
+  }
   function formatGradeRank(pr) {
     const g = Math.max(0, Math.min(XP_GRADES.length - 1, Math.floor(Number(pr.gradeIdx) || 0)));
     const r = Math.max(0, Math.min(XP_RANKS.length - 1, Math.floor(Number(pr.rankIdx) || 0)));
@@ -3623,7 +3632,8 @@ prev + 25%
         }
 
         if (pr.autoAddPoints !== false) {
-          const reward = getLevelUpPointRewards(pr, getTotalRankIndex(pr));
+          const didRankUp = pr.level === 1;
+          const reward = didRankUp ? getRankUpPointRewards(pr, curTotalRank) : getLevelUpPointRewards(pr, curTotalRank);
           state.profile.points.physical = (Number(state.profile.points.physical) || 0) + reward.physical;
           state.profile.points.magical = (Number(state.profile.points.magical) || 0) + reward.magical;
           state.profile.points.application = (Number(state.profile.points.application) || 0) + reward.application;
@@ -3645,7 +3655,7 @@ prev + 25%
         }
 
         if (pr.autoAddPoints !== false) {
-          const reward = getLevelUpPointRewards(pr, curTotalRank);
+          const reward = pr.level === 1 ? getRankUpPointRewards(pr, Math.max(0, curTotalRank - 1)) : getLevelUpPointRewards(pr, curTotalRank);
           const dPhys = Math.min(Math.max(0, Number(state.profile.points.physical) || 0), reward.physical);
           const dMag = Math.min(Math.max(0, Number(state.profile.points.magical) || 0), reward.magical);
           const dApp = Math.min(Math.max(0, Number(state.profile.points.application) || 0), reward.application);
@@ -4605,8 +4615,7 @@ prev + 25%
     const filled = Math.round(pct / 10);
     const visualBar = '█'.repeat(filled) + '░'.repeat(10 - filled);
     const isRankUpNext = pr.level >= maxLvl;
-    const nextTotalRank = isRankUpNext ? Math.min(XP_GRADES.length * XP_RANKS.length - 1, curTotalRank + 1) : curTotalRank;
-    const nextReward = getLevelUpPointRewards(pr, nextTotalRank);
+    const nextReward = isRankUpNext ? getRankUpPointRewards(pr, curTotalRank) : getLevelUpPointRewards(pr, curTotalRank);
     const curReward = getLevelUpPointRewards(pr, curTotalRank);
     const xpCopyText = `${state.profile.name}\n${state.profile.grade} / ${maxLvl}\nXP: ${fmtNum(pr.currentXp)} / ${fmtNum(pr.requiredXp)} (${pct}%)\n[${visualBar}]${pr.hyperUps > 0 ? '\nHyper Up x' + pr.hyperUps + ' (10x Gains)' : ''}\nLifetime XP: ${fmtNum(pr.lifetimeXp || pr.currentXp)}`;
 
@@ -4635,7 +4644,7 @@ prev + 25%
               <div class="xp-stat-tile"><div class="lbl">Rank Cap</div><div class="val">${pr.level} / ${maxLvl}</div></div>
             </div>
             <div class="row-between xs" style="margin-top:12px; padding:9px 11px; background:rgba(0,0,0,0.28); border:1px solid var(--border); border-radius:var(--radius-sm); flex-wrap:wrap; gap:6px;">
-              <span class="muted">${isRankUpNext ? '<strong style="color:var(--accent);">Next: RANK UP (Resets to Lvl.1)</strong>' : 'Next Level Reward'}</span>
+              <span class="muted">${isRankUpNext ? '<strong style="color:var(--accent);">Next: RANK UP (5× Bonus · Resets to Lvl.1)</strong>' : 'Next Level Reward'}</span>
               <span class="mono" style="color:var(--text);"><strong>+${fmtNum(nextReward.physical)}</strong> Phys · <strong>+${fmtNum(nextReward.magical)}</strong> Mag · <strong>+${fmtNum(nextReward.application)}</strong> App</span>
             </div>
             <div class="row" style="margin-top:12px; gap:8px;">
@@ -5347,15 +5356,17 @@ prev + 25%
       const curTr = g * XP_RANKS.length + r;
       const maxL = getMaxLevelForRank(curPr, curTr);
       levelsSim++;
+      let rew;
       if (lvl >= maxL) {
+        rew = getRankUpPointRewards(curPr, curTr);
         lvl = 1;
         ranksSim++;
         if (r + 1 >= XP_RANKS.length) { r = 0; g = Math.min(XP_GRADES.length - 1, g + 1); }
         else r += 1;
       } else {
         lvl += 1;
+        rew = getLevelUpPointRewards(curPr, curTr);
       }
-      const rew = getLevelUpPointRewards(curPr, g * XP_RANKS.length + r);
       earned.physical += rew.physical;
       earned.magical += rew.magical;
       earned.application += rew.application;
@@ -5888,3 +5899,4 @@ prev + 25%
 </script>
 </body>
 </html>
+```
