@@ -1933,7 +1933,7 @@
     /* Bottom Nav: fit all 7 tabs cleanly across full phone width */
     body:not(.mode-pc) .bottom-nav {
       display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-columns: repeat(9, minmax(0, 1fr));
       gap: 2px;
       padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
@@ -2002,7 +2002,7 @@
   body.mode-mobile .theme-select { flex: 1 1 110px; min-width: 0; }
   body.mode-mobile .vitals-hud { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; padding: 8px 12px; overflow: visible; }
   body.mode-mobile .hud-pill { min-width: 0; width: 100%; padding: 5px 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-xs); }
-  body.mode-mobile .bottom-nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; padding: 5px 4px; overflow: hidden; }
+  body.mode-mobile .bottom-nav { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 1px; padding: 5px 3px; overflow: hidden; }
   body.mode-mobile .bottom-nav button { min-width: 0; width: 100%; padding: 4px 2px; font-size: 9.5px; }
   body.mode-mobile .xp-stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   body.mode-mobile .buff-grid { grid-template-columns: 1fr; }
@@ -2184,6 +2184,93 @@
     border-color: var(--accent);
     color: #0b0d14;
   }
+  .pact-hero {
+    padding: 16px 18px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.12) 55%, rgba(16, 185, 129, 0.08));
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    margin-bottom: 14px;
+  }
+  .pact-bar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pact-bar-card {
+    padding: 10px 11px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pact-bar-card .pb-type {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .pact-bar-card .pb-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .pact-bar-card .pb-val {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .pact-skill-card {
+    padding: 12px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pact-skill-card.active-skill {
+    border-color: rgba(56, 189, 248, 0.45);
+  }
+  .pact-proof-box {
+    padding: 7px 10px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .static-pip-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .static-pip {
+    width: 18px;
+    height: 10px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-strong);
+  }
+  .static-pip.on {
+    background: linear-gradient(90deg, #38bdf8, #a855f7);
+    border-color: #38bdf8;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
+  }
+  @media (max-width: 1020px) {
+    .pact-bar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 600px) {
+    .pact-bar-grid { grid-template-columns: 1fr; }
+  }
+  body.mode-mobile .pact-bar-grid { grid-template-columns: 1fr; }
   @media (max-width: 720px) {
     .xp-reward-grid { grid-template-columns: 1fr; }
     .sandbox-pool-strip { grid-template-columns: 1fr; }
@@ -2300,6 +2387,10 @@
         <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
         <span>Freeform</span>
       </button>
+      <button type="button" class="subnav-btn" data-tab="pact">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/></svg>
+        <span>Pact</span>
+      </button>
       <button type="button" class="subnav-btn" data-tab="sandbox">
         <svg class="ico" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
         <span>Build Lab</span>
@@ -2343,6 +2434,10 @@
     <button type="button" data-tab="freeform">
       <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
       <span>Freeform</span>
+    </button>
+    <button type="button" data-tab="pact">
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M12 2L14.8 8.5L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.5L12 2Z"/></svg>
+      <span>Pact</span>
     </button>
     <button type="button" data-tab="sandbox">
       <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
@@ -2819,6 +2914,34 @@ SPD + 40%  |  prev + 25%  |  L1 * 1.25  |  M1 + 50%  |  // comment</div>
         { statKey: 'VIT', mode: 'flat', amount: 200 }
       ]}
     ],
+    pact: {
+      name: 'Kirin',
+      holder: 'Arc Garshinax',
+      placement: 'Back of left hand',
+      flowRemnants: 'Fire, Frost, Wind, Metal, Volt',
+      active: false,
+      obedienceLvl: 0,
+      spiritEnergy: 600,
+      spiritMark: 'First Spirit Mark [A Level]',
+      drainPct: 95,
+      staticStacks: 0,
+      bars: [
+        { key: 'form', barType: 'Form Bar', name: 'One-Tailed Cloudweaving Kirin', base: 500, pct: 30, pctLabel: 'Aspect', flat: 0 },
+        { key: 'supernatural', barType: 'Supernatural Bar', name: 'Temperature Manipulation', base: 500, pct: 30, pctLabel: 'Aspect', flat: 0 },
+        { key: 'instrument', barType: 'Instrument Bar', name: 'Silverflow', base: 100, pct: 0, pctLabel: '', flat: 0 },
+        { key: 'role', barType: 'Role Bar', name: 'Enchanter', base: 100, pct: 0, pctLabel: '', flat: 0 },
+        { key: 'enlightenment', barType: 'Enlightenment Bar', name: 'Virtues Of Justice', base: 100, pct: 0, pctLabel: '', flat: 0 }
+      ],
+      ui: {
+        harmedAlly: false,
+        tailMode: 'mace',
+        bladeCharge: 0,
+        bladeEvil: false,
+        graceAllies: 1,
+        useStaticOnCalc: false,
+        loreOpen: false
+      }
+    },
     characters: null,
     activeCharId: 'arc_default',
     freeformText: `// Quick RPG Scratchpad — supports stats, %, prev, L1..Ln, M1..M12
@@ -2912,6 +3035,9 @@ prev + 25%
       if (hpS && !hpS.note) hpS.note = 'Auto 2× VIT';
       if (bpS && (!bpS.note || bpS.note === 'Auto 2× HP')) bpS.note = 'Auto 4× VIT';
     }
+    out.pact = Object.assign({}, deepClone(def.pact), saved.pact || {});
+    if (!Array.isArray(out.pact.bars) || !out.pact.bars.length) out.pact.bars = deepClone(def.pact.bars);
+    out.pact.ui = Object.assign({}, deepClone(def.pact.ui), (saved.pact && saved.pact.ui) || {});
     if (!Array.isArray(out.characters) || !out.characters.length) {
       out.characters = [{
         id: 'arc_default',
@@ -2923,7 +3049,8 @@ prev + 25%
         passivesList: deepClone(out.passivesList),
         statusEffects: deepClone(out.statusEffects),
         statusTemplate: out.statusTemplate,
-        progression: deepClone(out.progression)
+        progression: deepClone(out.progression),
+        pact: deepClone(out.pact)
       }];
       out.activeCharId = 'arc_default';
     }
@@ -2950,6 +3077,7 @@ prev + 25%
     entry.changeLog = deepClone(state.changeLog || []);
     entry.profileSnapshots = deepClone(state.profileSnapshots || []);
     entry.statPresets = deepClone(state.statPresets || []);
+    entry.pact = deepClone(state.pact || DEFAULT_STATE.pact);
   }
 
   function switchCharacter(charId) {
@@ -2969,6 +3097,9 @@ prev + 25%
     state.changeLog = deepClone(target.changeLog || []);
     state.profileSnapshots = deepClone(target.profileSnapshots || []);
     state.statPresets = Array.isArray(target.statPresets) ? deepClone(target.statPresets) : deepClone(DEFAULT_STATE.statPresets);
+    state.pact = target.pact ? Object.assign({}, deepClone(DEFAULT_STATE.pact), deepClone(target.pact)) : deepClone(DEFAULT_STATE.pact);
+    if (!Array.isArray(state.pact.bars) || !state.pact.bars.length) state.pact.bars = deepClone(DEFAULT_STATE.pact.bars);
+    state.pact.ui = Object.assign({}, deepClone(DEFAULT_STATE.pact.ui), (target.pact && target.pact.ui) || {});
     movesSelectedId = state.moves[0] ? state.moves[0].id : null;
     saveState();
     sandboxState = null; render();
@@ -4092,6 +4223,7 @@ prev + 25%
     else if (state.activeTab === 'moves') renderMoves(main);
     else if (state.activeTab === 'profile') renderProfile(main);
     else if (state.activeTab === 'freeform') renderFreeform(main);
+    else if (state.activeTab === 'pact') renderPact(main);
     else if (state.activeTab === 'sandbox') renderSandbox(main);
   }
 
@@ -5686,7 +5818,483 @@ prev + 25%
     });
   }
 
-  // ===== TAB 8: ISOLATED BUILD LAB / TEST SANDBOX =====
+  // ===== TAB 8: SUMMONING PACT (KIRIN — LINKED TO ACTIVE PROFILE) =====
+  function getPactBarActive(bar) {
+    const base = Math.floor(Number(bar.base) || 0);
+    const pct = Number(bar.pct) || 0;
+    const flat = Math.floor(Number(bar.flat) || 0);
+    const stage2 = Math.floor(base * (1 + pct / 100) + 1e-9);
+    return { base, pct, flat, stage2, active: stage2 + flat };
+  }
+
+  function renderPact(container) {
+    if (!state.pact) state.pact = deepClone(DEFAULT_STATE.pact);
+    const pact = state.pact;
+    if (!pact.ui) pact.ui = deepClone(DEFAULT_STATE.pact.ui);
+    const arcEnv = getBaseStatEnv();
+    const barsMap = {};
+    pact.bars.forEach(b => { barsMap[b.key] = getPactBarActive(b); });
+
+    const FORM = barsMap.form ? barsMap.form.active : 0;
+    const SUP = barsMap.supernatural ? barsMap.supernatural.active : 0;
+    const INST = barsMap.instrument ? barsMap.instrument.active : 0;
+    const ROLE = barsMap.role ? barsMap.role.active : 0;
+    const ENL = barsMap.enlightenment ? barsMap.enlightenment.active : 0;
+    const SE = Math.floor(Number(pact.spiritEnergy) || 0);
+    const ARC_MP = Math.floor(arcEnv.MP || 0);
+    const ARC_FLOW = Math.floor(arcEnv.FLOW || 0);
+    const ARC_OUT = Math.floor(arcEnv.OUT || 0);
+    const ARC_HP = Math.floor(arcEnv.HP || 0);
+    const ARC_LF = Math.floor(arcEnv.LF || 0);
+
+    const staticStacks = Math.max(0, Math.min(10, Math.floor(Number(pact.staticStacks) || 0)));
+    const staticBonusPct = pact.ui.useStaticOnCalc ? staticStacks * 10 : 0;
+    const midAirSpeed = FORM * 2;
+    const mercyHpHeal = Math.floor(ARC_HP * 0.35 + 1e-9);
+    const mercyLfHeal = Math.floor(ARC_LF * 0.10 + 1e-9);
+
+    // Helper for itemized term calculations
+    const pctOf = (val, p) => Math.floor(val * (p / 100) + 1e-9);
+    const applyStatic = (raw, extraPct) => {
+      const totalPct = (extraPct || 0) + staticBonusPct;
+      return { totalPct, final: totalPct ? Math.floor(raw * (1 + totalPct / 100) + 1e-9) : raw };
+    };
+
+    // 1. Divine Justice, Thunder Horn
+    const djForm = pctOf(FORM, 45), djSe = pctOf(SE, 25), djFlat = 500;
+    const djRaw = djForm + djSe + djFlat;
+    const djRes = applyStatic(djRaw, pact.ui.harmedAlly ? 35 : 0);
+    const djCopy = `***Divine Justice, Thunder Horn*** (Kirin)\n*Damage* -> ${fmtNum(djRes.final)} (Multi-Target ×2)\n*Status* -> Mild Burning Stage 1, Shocked 1st Degree\n*CD* -> 6 Phases${pact.ui.harmedAlly ? '\n*Effect* -> The Thunder Of Justice (+35% vs Ally Attacker)' : ''}${staticBonusPct ? `\n*Static* -> +${staticBonusPct}% (${staticStacks} Static)` : ''}`;
+
+    // 2. The Ever-Changing Tail Of Wrath
+    const tailMode = pact.ui.tailMode || 'mace';
+    let tailRaw = 0, tailProof = '', tailTarget = '', tailRange = 'Close', tailStatus = 'None', tailCd = '8 Phases', tailLabel = 'Mace';
+    if (tailMode === 'mace') {
+      const t1 = pctOf(FORM, 45), t2 = pctOf(SE, 35);
+      tailRaw = t1 + t2 + 750;
+      tailProof = `45% Form (${fmtNum(t1)}) + 35% Spirit Energy (${fmtNum(t2)}) + 750 = ${fmtNum(tailRaw)}`;
+      tailTarget = 'Multi-Target (×3)'; tailStatus = 'Light Bleeding Stage 1'; tailLabel = 'Mace';
+    } else if (tailMode === 'spear') {
+      const t1 = pctOf(FORM, 35), t2 = pctOf(INST, 25);
+      tailRaw = t1 + t2 + 450;
+      tailProof = `35% Form (${fmtNum(t1)}) + 25% Instrument (${fmtNum(t2)}) + 450 = ${fmtNum(tailRaw)}`;
+      tailTarget = 'Single Target'; tailRange = 'Long'; tailLabel = 'Spear';
+    } else {
+      const t1 = pctOf(FORM, 55), t2 = pctOf(SE, 35);
+      tailRaw = t1 + t2 + 1000;
+      tailProof = `55% Form (${fmtNum(t1)}) + 35% Spirit Energy (${fmtNum(t2)}) + 1,000 = ${fmtNum(tailRaw)}`;
+      tailTarget = 'AOE'; tailCd = '16 Phases (2× CD)'; tailLabel = 'Hammer';
+    }
+    const tailRes = applyStatic(tailRaw, 0);
+    const tailCopy = `***The Ever-Changing Tail Of Wrath — ${tailLabel}*** (Kirin)\n*Damage* -> ${fmtNum(tailRes.final)} (${tailTarget} · ${tailRange})\n*Status* -> ${tailStatus}${staticBonusPct ? ', Shocked 1st Degree' : ''}\n*CD* -> ${tailCd}`;
+
+    // 3. Judgement (10 Static Release)
+    const judgeDmg = SUP + FORM;
+    const judgeCopy = `***Judgement (10 Static Release)*** (Kirin)\n*Damage* -> ${fmtNum(judgeDmg)} (100% Supernatural + 100% Form)\n*Effect* -> Consumes 10 Static stacks`;
+
+    // 4. Purging Flamethrower
+    const pfSup = pctOf(SUP, 45), pfMp = pctOf(ARC_MP, 35), pfFlat = 250;
+    const pfRaw = pfSup + pfMp + pfFlat;
+    const pfRes = applyStatic(pfRaw, 0);
+    const pfCopy = `***Purging Flamethrower*** (Kirin)\n*Damage* -> ${fmtNum(pfRes.final)} (AOE · Medium)\n*Status* -> Mild Burning Stage 2${staticBonusPct ? ', Shocked 1st Degree' : ''}\n*CD* -> 7 Phases`;
+
+    // 5. Red Cross, Divine Arrow
+    const rcSup = pctOf(SUP, 35), rcMp = pctOf(ARC_MP, 35), rcSe = pctOf(SE, 25);
+    const rcRaw = rcSup + rcMp + rcSe;
+    const rcRes = applyStatic(rcRaw, 0);
+    const rcCopy = `***Red Cross, Divine Arrow*** (Kirin)\n*Damage* -> ${fmtNum(rcRes.final)} (Single Target · 100% Accurate)\n*Status* -> Mild Burning Stage 2${staticBonusPct ? ', Shocked 1st Degree' : ''}\n*CD* -> 10 Phases`;
+
+    // 6. Blade Of Hope
+    const bhInst = pctOf(INST, 45), bhFlow = pctOf(ARC_FLOW, 45), bhOut = pctOf(ARC_OUT, 45), bhRole = pctOf(ROLE, 10), bhFlat = 250;
+    const bhRaw = bhInst + bhFlow + bhOut + bhRole + bhFlat;
+    const bhCharges = Math.max(0, Math.min(20, Math.floor(Number(pact.ui.bladeCharge) || 0)));
+    const bhChargePct = bhCharges * 20;
+    const bhFlowDrainPerCharge = pctOf(ARC_FLOW, 20);
+    const bhTotalFlowDrain = bhFlowDrainPerCharge * bhCharges;
+    const bhAfterPct = applyStatic(bhRaw, bhChargePct);
+    const bhFinal = pact.ui.bladeEvil ? bhAfterPct.final * 2 : bhAfterPct.final;
+    const bhCd = pact.ui.bladeEvil ? '20 Phases (2× CD — Judged Evil)' : '10 Phases';
+    const bhCopy = `***Blade Of Hope*** (Kirin)\n*Damage* -> ${fmtNum(bhFinal)} (Single Target · Long)${bhCharges > 0 ? `\n*Stockpiling* -> ${bhCharges} Charge${bhCharges === 1 ? '' : 's'} (+${bhChargePct}% DMG, -${fmtNum(bhTotalFlowDrain)} Arc Flow)` : ''}${pact.ui.bladeEvil ? '\n*Hope* -> Target Judged Evil (2× Damage, 2× CD)' : ''}\n*CD* -> ${bhCd}`;
+
+    // 7. Cloud Of Grace
+    const allies = Math.max(1, Math.min(20, Math.floor(Number(pact.ui.graceAllies) || 1)));
+    const grHealRole = pctOf(ROLE, 15), grHealMp = pctOf(ARC_MP, 15);
+    const grHealTotal = grHealRole + grHealMp;
+    const grHealEach = Math.floor(grHealTotal / allies);
+    const grMagRole = pctOf(ROLE, 25), grMagMp = pctOf(ARC_MP, 25);
+    const grMagTotal = grMagRole + grMagMp;
+    const grMagEach = Math.floor(grMagTotal / allies);
+    const grCopy = `***Cloud Of Grace*** (Kirin)\n*Heal Pool* -> ${fmtNum(grHealTotal)} total (${fmtNum(grHealEach)} each across ${allies} all${allies === 1 ? 'y' : 'ies'})\n*Magic DMG Buff* -> +${fmtNum(grMagTotal)} total (+${fmtNum(grMagEach)} each)\n*CD* -> Once Per Match`;
+
+    // 8. Full Kirin Pact Sheet Copy
+    const pactSheetCopy = `✧ SUMMONING PACT — ${pact.name} ✧\nPact Holder: ${state.profile.name} | Placement: ${pact.placement}\nFlow Remnants: ${pact.flowRemnants}\nObedience: Lv. ${pact.obedienceLvl} | Spirit Energy: ${fmtNum(SE)} | ${pact.spiritMark} (Drain: ${pact.drainPct}%)\n` +
+      pact.bars.map(b => {
+        const v = getPactBarActive(b);
+        return `• ${b.name} (${b.barType}): ${fmtNum(v.base)}${v.pct ? ` → ${fmtNum(v.active)} (+${v.pct}% ${b.pctLabel || 'Buff'})` : ''}`;
+      }).join('\n');
+
+    const passivesData = [
+      { bar: 'Form', name: 'Cloud Dancer', desc: `Mid-air speed uses 2× Form (${fmtNum(midAirSpeed)}). Can hover/run on thin air, catch falls, and perform short bursts of flight.` },
+      { bar: 'Form', name: 'Thunderstorm Harbouring Tail', desc: `Gain +1 Static per phase Kirin is active or per thunder move (active or 2 phases prior). Spend Static for +10% DMG/stack + Shocked 1st Degree, or release Judgement at 10 Static (${fmtNum(judgeDmg)} DMG). Resets each match.` },
+      { bar: 'Supernatural', name: 'Artic Breath', desc: 'Each M1 Kirin performs has a 25% chance to induce Chilled 1st Degree.' },
+      { bar: 'Supernatural', name: 'Bound By Flame, Bound By Ice', desc: '50% chance for Burning series or Ice/Frost stuns to last 1 phase shorter (only if duration > 1 phase).' },
+      { bar: 'Instrument', name: 'Fortified Silver', desc: 'Pact Holder gains +0.1× G.C (Guard Caliber) while Kirin is active.' },
+      { bar: 'Role', name: 'Mercy Of Justice', desc: `Saving someone deemed just heals you & nearby allies by 35% HP (+${fmtNum(mercyHpHeal)}) and 10% Life Force (+${fmtNum(mercyLfHeal)}). Once per person, 2h IRL CD, triggers even when unsummoned.` },
+      { bar: 'Enlightenment', name: 'Telepathic Speech', desc: 'Free telepathy with Pact Holder (summoned or in chamber) + 1-way loose thought reading when speaking to others.' }
+    ];
+
+    container.innerHTML = `
+      <div class="pact-hero">
+        <div class="row-between" style="flex-wrap:wrap; gap:10px; align-items:flex-start;">
+          <div>
+            <div class="xs mono" style="color:#38bdf8; text-transform:uppercase; letter-spacing:0.09em; font-weight:700;">✧ Summoning Pact • Linked Live to ${escHtml(state.profile.name)}</div>
+            <h1 class="page-title" style="margin-top:3px;">${escHtml(pact.name)} <span class="badge ${pact.active ? 'ok' : ''}" style="vertical-align:middle; margin-left:6px;">${pact.active ? 'SUMMONED · +0.1× G.C' : 'IN CHAMBER'}</span></h1>
+            <div class="xs muted" style="margin-top:4px;">Placement: <strong style="color:var(--text);">${escHtml(pact.placement)}</strong> · Flow Remnants: <strong style="color:var(--text);">${escHtml(pact.flowRemnants)}</strong></div>
+          </div>
+          <div class="row" style="gap:6px; flex-wrap:wrap;">
+            <button type="button" class="sm ${pact.active ? 'primary' : ''}" id="btnPactToggleActive">${pact.active ? 'Dismiss to Chamber' : 'Summon Kirin (+0.1× G.C)'}</button>
+            <button type="button" class="sm" id="btnCopyPactSheet">${ICO.copy} Copy Pact Sheet</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px; gap:10px;">
+          <div class="card" style="padding:10px 12px; margin:0;">
+            <div class="xs muted" style="text-transform:uppercase; letter-spacing:0.06em; font-weight:700; margin-bottom:8px;">Pact Progression &amp; Spirit Mark</div>
+            <div class="grid-3" style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px;">
+              <div class="field"><label>Obedience Lv.</label><input type="number" id="pactObed" class="mono small" min="0" value="${pact.obedienceLvl}"></div>
+              <div class="field"><label>Spirit Energy</label><input type="number" id="pactSe" class="mono small" min="0" value="${SE}"></div>
+              <div class="field"><label>Mark Drain %</label><input type="number" id="pactDrain" class="mono small" min="0" max="100" value="${pact.drainPct}"></div>
+            </div>
+            <div class="xs muted" style="margin-top:6px;">${escHtml(pact.spiritMark)} · Linked Arc Stats: <span class="mono" style="color:var(--text);">MP ${fmtNum(ARC_MP)} · FLOW ${fmtNum(ARC_FLOW)} · OUT ${fmtNum(ARC_OUT)}</span></div>
+          </div>
+
+          <div class="card" style="padding:10px 12px; margin:0;">
+            <div class="row-between" style="margin-bottom:4px;">
+              <span class="xs muted" style="text-transform:uppercase; letter-spacing:0.06em; font-weight:700;">Thunderstorm Tail — Static (${staticStacks} / 10)</span>
+              <span class="xs mono" style="color:#38bdf8;">+${staticStacks * 10}% DMG / Shocked 1st</span>
+            </div>
+            <div class="static-pip-row">
+              ${Array.from({ length: 10 }, (_, i) => `<div class="static-pip ${i < staticStacks ? 'on' : ''}"></div>`).join('')}
+            </div>
+            <div class="row" style="gap:6px; margin-top:9px; flex-wrap:wrap;">
+              <button type="button" class="sm" id="btnStaticDec">-1</button>
+              <button type="button" class="sm primary" id="btnStaticInc">+1 Static</button>
+              <button type="button" class="sm" id="btnStaticReset">Reset</button>
+              <label class="row xs muted" style="gap:5px; margin-left:auto; cursor:pointer;">
+                <input type="checkbox" id="chkStaticApply" ${pact.ui.useStaticOnCalc ? 'checked' : ''} style="width:auto;"> Apply Static to Skills
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Spirit Bars (Editable Base + % Aspect Buff) -->
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head" style="margin-bottom:10px;">
+          <div>
+            <div class="card-title">Spirit Trait Bars</div>
+            <div class="xs muted">Edit Base points or Aspect % buffs — all Kirin skill formulas &amp; passives recalculate live.</div>
+          </div>
+          <span class="badge ok mono">Mid-Air Speed (2× Form): ${fmtNum(midAirSpeed)}</span>
+        </div>
+        <div class="pact-bar-grid">
+          ${pact.bars.map((b, i) => {
+            const v = getPactBarActive(b);
+            return `
+              <div class="pact-bar-card">
+                <div class="pb-type">${escHtml(b.barType)}</div>
+                <div class="pb-name">${escHtml(b.name)}</div>
+                <div class="pb-val">${fmtNum(v.active)}</div>
+                <div class="xs mono muted">${fmtNum(v.base)}${v.pct ? ` + ${v.pct}% (${b.pctLabel || 'Buff'})` : ''}${v.flat ? ` + ${fmtNum(v.flat)}` : ''}</div>
+                <div class="row" style="gap:5px; margin-top:2px;">
+                  <input type="number" class="mono small" data-pbar-base="${i}" value="${v.base}" min="0" style="width:58%; padding:4px 6px;" title="Base Points">
+                  <input type="number" class="mono small" data-pbar-pct="${i}" value="${v.pct}" style="width:42%; padding:4px 6px;" title="% Buff">
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Kirin Skills & Live Damage Calculator -->
+      <div class="grid-2" style="margin-bottom:14px; align-items:start;">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="card-title">${ICO.bolt} Form &amp; Supernatural Skills</div>
+              <span class="xs muted">Live Arc + Kirin scaling</span>
+            </div>
+            <div class="stack" style="gap:10px;">
+              <!-- 1. Divine Justice, Thunder Horn -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge">Form</span><strong>Divine Justice, Thunder Horn</strong>
+                    </div>
+                    <div class="xs muted">Long · Full-Action · Multi-Target (×2) · CD: 6 Phases</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:19px; font-weight:800; color:var(--crimson);">${fmtNum(djRes.final)}</div>
+                    <button type="button" class="sm ghost" data-pact-copy="dj">${ICO.copy} Copy</button>
+                  </div>
+                </div>
+                <label class="row xs muted" style="gap:6px; cursor:pointer;">
+                  <input type="checkbox" id="chkDjAlly" ${pact.ui.harmedAlly ? 'checked' : ''} style="width:auto;">
+                  <strong>The Thunder Of Justice:</strong> Target harmed an ally (+35% DMG)
+                </label>
+                <div class="pact-proof-box">
+                  45% Form (${fmtNum(djForm)}) + 25% Spirit Energy (${fmtNum(djSe)}) + 500 = <strong>${fmtNum(djRaw)}</strong>${djRes.totalPct ? ` × (1 + ${djRes.totalPct}%) = <strong>${fmtNum(djRes.final)}</strong>` : ''}<br>
+                  Status: Mild Burning Stage 1, Shocked 1st Degree
+                </div>
+              </div>
+
+              <!-- 2. Ever-Changing Tail Of Wrath -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge">Form</span><strong>The Ever-Changing Tail Of Wrath</strong>
+                    </div>
+                    <div class="xs muted">${tailRange} · Full-Action · ${tailTarget} · CD: ${tailCd}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:19px; font-weight:800; color:var(--crimson);">${fmtNum(tailRes.final)}</div>
+                    <button type="button" class="sm ghost" data-pact-copy="tail">${ICO.copy} Copy</button>
+                  </div>
+                </div>
+                <div class="row" style="gap:6px; flex-wrap:wrap;">
+                  ${[['mace', 'Mace (×3 · Bleed)'], ['spear', 'Spear (Long · ST)'], ['hammer', 'Hammer (AOE · 2× CD)']].map(([id, lbl]) => `
+                    <button type="button" class="sm ${tailMode === id ? 'primary' : ''}" data-tail-mode="${id}">${lbl}</button>
+                  `).join('')}
+                </div>
+                <div class="pact-proof-box">
+                  ${tailProof}${tailRes.totalPct ? ` × (1 + ${tailRes.totalPct}%) = <strong>${fmtNum(tailRes.final)}</strong>` : ''}<br>
+                  Status: ${tailStatus}
+                </div>
+              </div>
+
+              <!-- 3. Judgement (10 Static) -->
+              <div class="pact-skill-card ${staticStacks >= 10 ? 'active-skill' : ''}">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge ${staticStacks >= 10 ? 'ok' : ''}">10 Static</span><strong>Judgement</strong>
+                    </div>
+                    <div class="xs muted">Electrical wave released at 10 Static stacks</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:19px; font-weight:800; color:#38bdf8;">${fmtNum(judgeDmg)}</div>
+                    <div class="row" style="gap:4px; justify-content:flex-end;">
+                      ${staticStacks >= 10 ? '<button type="button" class="sm primary" id="btnReleaseJudge">Release &amp; Reset</button>' : ''}
+                      <button type="button" class="sm ghost" data-pact-copy="judge">${ICO.copy} Copy</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="pact-proof-box">100% Supernatural (${fmtNum(SUP)}) + 100% Form (${fmtNum(FORM)}) = <strong>${fmtNum(judgeDmg)}</strong> (${staticStacks}/10 Static ready)</div>
+              </div>
+
+              <!-- 4. Purging Flamethrower -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge">Supernatural</span><strong>Purging Flamethrower</strong>
+                    </div>
+                    <div class="xs muted">Medium · Full-Action · AOE · CD: 7 Phases</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:19px; font-weight:800; color:var(--crimson);">${fmtNum(pfRes.final)}</div>
+                    <button type="button" class="sm ghost" data-pact-copy="pf">${ICO.copy} Copy</button>
+                  </div>
+                </div>
+                <div class="pact-proof-box">
+                  45% Supernatural (${fmtNum(pfSup)}) + 35% Arc MP (${fmtNum(pfMp)}) + 250 = <strong>${fmtNum(pfRaw)}</strong>${pfRes.totalPct ? ` × (1 + ${pfRes.totalPct}%) = <strong>${fmtNum(pfRes.final)}</strong>` : ''}<br>
+                  Status: Mild Burning Stage 2 (Burning Path)
+                </div>
+              </div>
+
+              <!-- 5. Red Cross, Divine Arrow -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge">Supernatural</span><strong>Red Cross, Divine Arrow</strong>
+                    </div>
+                    <div class="xs muted">Long · Full-Action · Single Target · 100% Accurate · CD: 10 Phases</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:19px; font-weight:800; color:var(--crimson);">${fmtNum(rcRes.final)}</div>
+                    <button type="button" class="sm ghost" data-pact-copy="rc">${ICO.copy} Copy</button>
+                  </div>
+                </div>
+                <div class="pact-proof-box">
+                  35% Supernatural (${fmtNum(rcSup)}) + 35% Arc MP (${fmtNum(rcMp)}) + 25% Spirit Energy (${fmtNum(rcSe)}) = <strong>${fmtNum(rcRaw)}</strong>${rcRes.totalPct ? ` × (1 + ${rcRes.totalPct}%) = <strong>${fmtNum(rcRes.final)}</strong>` : ''}<br>
+                  Unwavering Arrow: ignores accuracy debuffs; up to 2 Red Crosses active (Half-Action to draw); Mild Burning Stage 2
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div class="card-title">${ICO.star} Instrument, Role &amp; Utility Skills</div>
+              <span class="xs muted">Cross-linked with Arc</span>
+            </div>
+            <div class="stack" style="gap:10px;">
+              <!-- 6. Blade Of Hope -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge">Instrument</span><strong>Blade Of Hope</strong>
+                    </div>
+                    <div class="xs muted">Long · Full-Action · Single Target · CD: ${bhCd}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="mono" style="font-size:19px; font-weight:800; color:var(--crimson);">${fmtNum(bhFinal)}</div>
+                    <button type="button" class="sm ghost" data-pact-copy="bh">${ICO.copy} Copy</button>
+                  </div>
+                </div>
+                <div class="row" style="gap:10px; flex-wrap:wrap;">
+                  <div class="row" style="gap:5px;">
+                    <span class="xs muted">Stockpiling Charges (+20% / -20% Flow):</span>
+                    <button type="button" class="sm" id="btnBhDec">-</button>
+                    <span class="mono" style="min-width:20px; text-align:center;">${bhCharges}</span>
+                    <button type="button" class="sm" id="btnBhInc">+</button>
+                  </div>
+                  <label class="row xs muted" style="gap:5px; cursor:pointer;">
+                    <input type="checkbox" id="chkBhEvil" ${pact.ui.bladeEvil ? 'checked' : ''} style="width:auto;">
+                    <strong>Hope:</strong> Judged Evil (2× DMG &amp; CD)
+                  </label>
+                </div>
+                <div class="pact-proof-box">
+                  45% Inst (${fmtNum(bhInst)}) + 45% Arc Flow (${fmtNum(bhFlow)}) + 45% Arc Out (${fmtNum(bhOut)}) + 10% Role (${fmtNum(bhRole)}) + 250 = <strong>${fmtNum(bhRaw)}</strong>${bhAfterPct.totalPct ? ` × (1 + ${bhAfterPct.totalPct}%) = ${fmtNum(bhAfterPct.final)}` : ''}${pact.ui.bladeEvil ? ` × 2 (Evil) = <strong>${fmtNum(bhFinal)}</strong>` : ''}${bhCharges > 0 ? `<br>Flow Drain: ${bhCharges} × ${fmtNum(bhFlowDrainPerCharge)} = <strong>-${fmtNum(bhTotalFlowDrain)} Arc Flow</strong>` : ''}
+                </div>
+              </div>
+
+              <!-- 7. Cloud Of Grace -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge ok">Role</span><strong>Cloud Of Grace</strong>
+                    </div>
+                    <div class="xs muted">Long · Full-Action · Shared Ally Support · CD: Once Per Match</div>
+                  </div>
+                  <button type="button" class="sm ghost" data-pact-copy="grace">${ICO.copy} Copy</button>
+                </div>
+                <div class="row" style="gap:8px;">
+                  <span class="xs muted">Allies Sharing Cloud:</span>
+                  <input type="number" id="pactGraceAllies" class="mono small" min="1" max="20" value="${allies}" style="width:68px; padding:4px 6px;">
+                </div>
+                <div class="xp-reward-grid" style="margin-top:2px;">
+                  <div class="xp-reward-box">
+                    <div class="r-title">Heal Pool (15% Role + 15% Arc MP)</div>
+                    <div class="r-vals"><strong>${fmtNum(grHealTotal)}</strong> total · <strong style="color:var(--green);">${fmtNum(grHealEach)}</strong> / ally</div>
+                    <div class="r-sub">15% Role (${fmtNum(grHealRole)}) + 15% MP (${fmtNum(grHealMp)})</div>
+                  </div>
+                  <div class="xp-reward-box">
+                    <div class="r-title">Magic DMG Buff (25% Role + 25% Arc MP)</div>
+                    <div class="r-vals"><strong>+${fmtNum(grMagTotal)}</strong> total · <strong style="color:#38bdf8;">+${fmtNum(grMagEach)}</strong> / ally</div>
+                    <div class="r-sub">25% Role (${fmtNum(grMagRole)}) + 25% MP (${fmtNum(grMagMp)})</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 8. My Subjects, Hear Me -->
+              <div class="pact-skill-card">
+                <div class="row-between" style="gap:8px;">
+                  <div>
+                    <div class="row" style="gap:6px; flex-wrap:wrap;">
+                      <span class="badge">Enlightenment</span><strong>My Subjects, Hear Me</strong>
+                    </div>
+                    <div class="xs muted">Long (20km Radius) · Half-Action · CD: 10 Min IRL / 3 Phases</div>
+                  </div>
+                </div>
+                <div class="xs muted">Transmits a wide-scale telepathic message (with images or emotions) to chosen targets within 20km; recipients know it comes from Kirin &amp; Arc.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Passives Reference -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:8px;">
+              <div class="card-title">Kirin Spirit Passives (7)</div>
+              <span class="xs muted">Auto-linked values</span>
+            </div>
+            <div class="stack" style="gap:7px;">
+              ${passivesData.map(ps => `
+                <div style="padding:8px 10px; background:var(--bg-input); border:1px solid var(--border); border-radius:var(--radius-sm);">
+                  <div class="row" style="gap:6px; margin-bottom:2px;">
+                    <span class="badge">${escHtml(ps.bar)}</span>
+                    <strong class="small">${escHtml(ps.name)}</strong>
+                  </div>
+                  <div class="xs muted" style="line-height:1.45;">${escHtml(ps.desc)}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+
+          <!-- Collapsible Lore & Temperament -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:${pact.ui.loreOpen ? '10px' : '0'};">
+              <div class="card-title">Temperament, Tendencies &amp; Overview</div>
+              <button type="button" class="sm" id="btnTogglePactLore">${pact.ui.loreOpen ? 'Hide Lore' : 'Show Lore'}</button>
+            </div>
+            ${pact.ui.loreOpen ? `
+              <div class="stack xs muted" style="gap:7px; line-height:1.5;">
+                <div><strong style="color:var(--text);">Personality (Prideful):</strong> Believes it is superior to its pact holder and everything around it — god-level ego.</div>
+                <div><strong style="color:var(--text);">Behaviour (Judicial):</strong> Believes only it should pass judgement on who lives or dies, even without Arc's permission; righteous but narrow-minded.</div>
+                <div><strong style="color:var(--text);">Tendency (1):</strong> Protects Arc and Arc's allies, viewing them as its "pets" that must be guarded due to their weakness.</div>
+                <div><strong style="color:var(--text);">Tendency (2):</strong> Extremely cautious — prioritizes its own desires &amp; safety first, its pets second, and everyone else third.</div>
+                <div><strong style="color:var(--text);">Mortal Overview:</strong> Quadrupedal wind-walking creature with scaly purple, light-blue, green, and faint orange hide; glowing volt-tingling light-blue horn with two backward brown antlers; greenish-blue cloud mane, foot clouds, and thunderstorm tail; icy-white eyes with violet pupils; surrounded by flowing light-blue liquid metal (Silverflow).</div>
+              </div>` : ''}
+          </div>
+        </div>
+      </div>`;
+
+    const copyMap = { dj: djCopy, tail: tailCopy, judge: judgeCopy, pf: pfCopy, rc: rcCopy, bh: bhCopy, grace: grCopy };
+    container.querySelectorAll('[data-pact-copy]').forEach(btn => btn.addEventListener('click', () => {
+      const txt = copyMap[btn.dataset.pactCopy];
+      if (txt) copyText(txt, 'Kirin skill copied!');
+    }));
+    container.querySelector('#btnCopyPactSheet').addEventListener('click', () => copyText(pactSheetCopy, 'Kirin Pact sheet copied!'));
+    container.querySelector('#btnPactToggleActive').addEventListener('click', () => {
+      pact.active = !pact.active; saveState(); render();
+      showToast(pact.active ? 'Kirin summoned! (+0.1× G.C active)' : 'Kirin returned to chamber');
+    });
+    container.querySelector('#pactObed').addEventListener('change', e => { pact.obedienceLvl = Math.max(0, Math.floor(Number(e.target.value) || 0)); saveState(); render(); });
+    container.querySelector('#pactSe').addEventListener('change', e => { pact.spiritEnergy = Math.max(0, Math.floor(Number(e.target.value) || 0)); saveState(); render(); });
+    container.querySelector('#pactDrain').addEventListener('change', e => { pact.drainPct = Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0))); saveState(); render(); });
+    container.querySelector('#btnStaticInc').addEventListener('click', () => { pact.staticStacks = Math.min(10, staticStacks + 1); saveState(); render(); });
+    container.querySelector('#btnStaticDec').addEventListener('click', () => { pact.staticStacks = Math.max(0, staticStacks - 1); saveState(); render(); });
+    container.querySelector('#btnStaticReset').addEventListener('click', () => { pact.staticStacks = 0; saveState(); render(); showToast('Static stacks reset to 0'); });
+    container.querySelector('#chkStaticApply').addEventListener('change', e => { pact.ui.useStaticOnCalc = e.target.checked; saveState(); render(); });
+    const btnJudge = container.querySelector('#btnReleaseJudge');
+    if (btnJudge) btnJudge.addEventListener('click', () => {
+      copyText(judgeCopy, 'Judgement copied! Static reset to 0');
+      pact.staticStacks = 0; saveState(); render();
+    });
+
+    container.querySelectorAll('[data-pbar-base]').forEach(el => el.addEventListener('change', () => {
+      const idx = Number(el.dataset.pbarBase);
+      if (pact.bars[idx]) { pact.bars[idx].base = Math.max(0, Math.floor(Number(el.value) || 0)); saveState(); render(); }
+    }));
+    container.querySelectorAll('[data-pbar-pct]').forEach(el => el.addEventListener('change', () => {
+      const idx = Number(el.dataset.pbarPct);
+      if (pact.bars[idx]) { pact.bars[idx].pct = Number(el.value) || 0; saveState(); render(); }
+    }));
+    container.querySelector('#chkDjAlly').addEventListener('change', e => { pact.ui.harmedAlly = e.target.checked; saveState(); render(); });
+    container.querySelectorAll('[data-tail-mode]').forEach(btn => btn.addEventListener('click', () => { pact.ui.tailMode = btn.dataset.tailMode; saveState(); render(); }));
+    container.querySelector('#btnBhInc').addEventListener('click', () => { pact.ui.bladeCharge = Math.min(20, bhCharges + 1); saveState(); render(); });
+    container.querySelector('#btnBhDec').addEventListener('click', () => { pact.ui.bladeCharge = Math.max(0, bhCharges - 1); saveState(); render(); });
+    container.querySelector('#chkBhEvil').addEventListener('change', e => { pact.ui.bladeEvil = e.target.checked; saveState(); render(); });
+    container.querySelector('#pactGraceAllies').addEventListener('change', e => { pact.ui.graceAllies = Math.max(1, Math.min(20, Math.floor(Number(e.target.value) || 1))); saveState(); render(); });
+    container.querySelector('#btnTogglePactLore').addEventListener('click', () => { pact.ui.loreOpen = !pact.ui.loreOpen; saveState(); render(); });
+  }
+
+  // ===== TAB 9: ISOLATED BUILD LAB / TEST SANDBOX =====
   // Strictly in-memory only — NEVER writes to state.profile, state.progression, or localStorage
   let sandboxState = null;
 
@@ -6235,7 +6843,7 @@ prev + 25%
     const idx = (state.characters ? state.characters.length : 1) + 1;
     const fresh = deepClone(DEFAULT_STATE);
     fresh.profile.name = 'Character ' + idx; fresh.profile.handle = state.profile.handle || 'player';
-    const newEntry = { id: 'char_' + Date.now(), name: fresh.profile.name, profile: fresh.profile, moves: fresh.moves, calc: fresh.calc, combat: fresh.combat, passivesList: fresh.passivesList, statusEffects: fresh.statusEffects, statusTemplate: fresh.statusTemplate, progression: fresh.progression, changeLog: [], profileSnapshots: [], statPresets: deepClone(fresh.statPresets) };
+    const newEntry = { id: 'char_' + Date.now(), name: fresh.profile.name, profile: fresh.profile, moves: fresh.moves, calc: fresh.calc, combat: fresh.combat, passivesList: fresh.passivesList, statusEffects: fresh.statusEffects, statusTemplate: fresh.statusTemplate, progression: fresh.progression, pact: deepClone(fresh.pact), changeLog: [], profileSnapshots: [], statPresets: deepClone(fresh.statPresets) };
     state.characters.push(newEntry); switchCharacter(newEntry.id); showToast('Created ' + newEntry.name);
   });
 
