@@ -1933,7 +1933,7 @@
     /* Bottom Nav: fit all 7 tabs cleanly across full phone width */
     body:not(.mode-pc) .bottom-nav {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 2px;
       padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
       overflow: hidden;
@@ -2002,7 +2002,7 @@
   body.mode-mobile .theme-select { flex: 1 1 110px; min-width: 0; }
   body.mode-mobile .vitals-hud { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; padding: 8px 12px; overflow: visible; }
   body.mode-mobile .hud-pill { min-width: 0; width: 100%; padding: 5px 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-xs); }
-  body.mode-mobile .bottom-nav { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 5px 4px; overflow: hidden; }
+  body.mode-mobile .bottom-nav { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; padding: 5px 4px; overflow: hidden; }
   body.mode-mobile .bottom-nav button { min-width: 0; width: 100%; padding: 4px 2px; font-size: 9.5px; }
   body.mode-mobile .xp-stat-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   body.mode-mobile .buff-grid { grid-template-columns: 1fr; }
@@ -2012,6 +2012,92 @@
   body.mode-mobile .stat-name-cell { grid-column: 1 / 4; }
   body.mode-mobile .stat-active-val { grid-column: 4 / 5; grid-row: 1; align-self: center; }
   body.mode-mobile .mob-stat-lbl { display: block; font-size: 9.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
+
+
+  /* ===== ISOLATED BUILD LAB / SANDBOX TAB ===== */
+  .sandbox-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    background: var(--purple-soft);
+    border: 1px solid var(--purple-border);
+    margin-bottom: 14px;
+  }
+  .sandbox-banner-txt {
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .sandbox-banner-txt strong { color: var(--purple); }
+  .sandbox-pool-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .sandbox-pool-card {
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+  }
+  .sandbox-pool-card .lbl {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    font-weight: 700;
+  }
+  .sandbox-pool-card .num {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .sandbox-pool-card .sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+  .sandbox-stat-row {
+    display: grid;
+    grid-template-columns: minmax(120px, 1.2fr) minmax(85px, 0.8fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .sandbox-stat-row.changed { border-color: var(--purple-border); }
+  .sandbox-move-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .sandbox-move-row.boosted { border-color: var(--green-border); }
+  .sandbox-delta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  @media (max-width: 720px) {
+    .sandbox-pool-strip { grid-template-columns: 1fr; }
+    .sandbox-stat-row { grid-template-columns: 1fr; }
+  }
+  body.mode-mobile .sandbox-pool-strip { grid-template-columns: 1fr; }
+  body.mode-mobile .sandbox-stat-row { grid-template-columns: 1fr; }
 
 </style>
 </head>
@@ -2064,27 +2150,31 @@
       </button>
       <button type="button" class="subnav-btn" data-tab="combat">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <span>Combat &amp; Block</span>
+        <span>Combat</span>
       </button>
       <button type="button" class="subnav-btn" data-tab="status">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-        <span>Status Effects</span>
+        <span>Status</span>
       </button>
       <button type="button" class="subnav-btn" data-tab="moves">
         <svg class="ico" viewBox="0 0 24 24"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/></svg>
-        <span>Moves &amp; Formulas</span>
+        <span>Moves</span>
       </button>
       <button type="button" class="subnav-btn" data-tab="profile">
         <svg class="ico" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        <span>Profile &amp; Stats</span>
+        <span>Profile</span>
       </button>
       <button type="button" class="subnav-btn" data-tab="xp">
         <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span>XP &amp; Leveling</span>
+        <span>XP</span>
       </button>
       <button type="button" class="subnav-btn" data-tab="freeform">
         <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
         <span>Freeform</span>
+      </button>
+      <button type="button" class="subnav-btn" data-tab="sandbox">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
+        <span>Build Lab</span>
       </button>
     </div>
     <div class="subnav-stats-strip" id="sidebarStats"></div>
@@ -2125,6 +2215,10 @@
     <button type="button" data-tab="freeform">
       <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg>
       <span>Freeform</span>
+    </button>
+    <button type="button" data-tab="sandbox">
+      <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
+      <span>Lab</span>
     </button>
   </nav>
 </div>
@@ -2749,7 +2843,7 @@ prev + 25%
     state.statPresets = Array.isArray(target.statPresets) ? deepClone(target.statPresets) : deepClone(DEFAULT_STATE.statPresets);
     movesSelectedId = state.moves[0] ? state.moves[0].id : null;
     saveState();
-    render();
+    sandboxState = null; render();
   }
 
   let state = loadState();
@@ -3714,6 +3808,7 @@ prev + 25%
     else if (state.activeTab === 'moves') renderMoves(main);
     else if (state.activeTab === 'profile') renderProfile(main);
     else if (state.activeTab === 'freeform') renderFreeform(main);
+    else if (state.activeTab === 'sandbox') renderSandbox(main);
   }
 
   // ===== TAB 1: REIMAGINED CALCULATOR =====
@@ -5217,6 +5312,324 @@ prev + 25%
       const rows = evaluateFreeform(state.freeformText).filter(r => r.type === 'ok' || r.type === 'comment');
       copyText(rows.map(r => r.type === 'comment' ? r.text : `${r.expr} = ${fmtNum(r.value)}`).join('\n') || '0', 'Scratchpad results copied!');
     });
+  }
+
+  // ===== TAB 8: ISOLATED BUILD LAB / TEST SANDBOX =====
+  // Strictly in-memory only — NEVER writes to state.profile, state.progression, or localStorage
+  let sandboxState = null;
+
+  function initSandboxFromCurrent() {
+    syncProfileFromXp();
+    const pr = state.progression;
+    sandboxState = {
+      targetGradeIdx: pr.gradeIdx,
+      targetRankIdx: pr.rankIdx,
+      targetLevel: pr.level,
+      addedBase: {},
+      bonusDmgPct: 0
+    };
+  }
+
+  function simulatePointsBetween(curPr, targetG, targetR, targetLvl) {
+    let g = curPr.gradeIdx, r = curPr.rankIdx, lvl = curPr.level;
+    const startTotal = g * XP_RANKS.length + r;
+    const targetTotal = targetG * XP_RANKS.length + targetR;
+    let earned = { physical: 0, magical: 0, application: 0 };
+    let levelsSim = 0, ranksSim = 0;
+
+    if (targetTotal < startTotal || (targetTotal === startTotal && targetLvl <= lvl)) {
+      return { earned, levelsSim: 0, ranksSim: 0 };
+    }
+
+    let guard = 0;
+    while ((g * XP_RANKS.length + r < targetTotal || (g * XP_RANKS.length + r === targetTotal && lvl < targetLvl)) && guard < 10000) {
+      guard++;
+      const curTr = g * XP_RANKS.length + r;
+      const maxL = getMaxLevelForRank(curPr, curTr);
+      levelsSim++;
+      if (lvl >= maxL) {
+        lvl = 1;
+        ranksSim++;
+        if (r + 1 >= XP_RANKS.length) { r = 0; g = Math.min(XP_GRADES.length - 1, g + 1); }
+        else r += 1;
+      } else {
+        lvl += 1;
+      }
+      const rew = getLevelUpPointRewards(curPr, g * XP_RANKS.length + r);
+      earned.physical += rew.physical;
+      earned.magical += rew.magical;
+      earned.application += rew.application;
+    }
+    return { earned, levelsSim, ranksSim };
+  }
+
+  function buildSandboxEnvAndStats() {
+    if (!sandboxState) initSandboxFromCurrent();
+    const sim = simulatePointsBetween(state.progression, sandboxState.targetGradeIdx, sandboxState.targetRankIdx, sandboxState.targetLevel);
+    const totalPool = {
+      physical: (Number(state.profile.points.physical) || 0) + sim.earned.physical,
+      magical: (Number(state.profile.points.magical) || 0) + sim.earned.magical,
+      application: (Number(state.profile.points.application) || 0) + sim.earned.application
+    };
+    const spent = { physical: 0, magical: 0, application: 0 };
+    const cloneStats = deepClone(state.profile.stats);
+    cloneStats.forEach(s => {
+      if (s.key === 'HP' || s.key === 'BP') return;
+      const add = Math.max(0, Math.floor(Number(sandboxState.addedBase[s.key]) || 0));
+      if (add > 0) {
+        s.base = Math.floor(Number(s.base) || 0) + add;
+        spent[getStatPoolKey(s)] += add;
+      }
+    });
+    syncDerivedCoreStats(cloneStats);
+
+    const remPool = {
+      physical: totalPool.physical - spent.physical,
+      magical: totalPool.magical - spent.magical,
+      application: totalPool.application - spent.application
+    };
+
+    const env = {};
+    cloneStats.forEach(st => {
+      const s1 = Math.floor(Number(st.base) || 0);
+      const s2 = getStatStage2Value(st);
+      const s3 = getStatActiveValue(st);
+      env[st.key] = s3; env['BASE_' + st.key] = s1; env['PCT_' + st.key] = s2; env['FINAL_' + st.key] = s3;
+    });
+    env.BASE_LF = Math.floor(((env.BASE_VIT || 0) + (env.BASE_END || 0) + (env.BASE_VIG || 0)) / 2);
+    env.PCT_LF = Math.floor(((env.PCT_VIT || 0) + (env.PCT_END || 0) + (env.PCT_VIG || 0)) / 2);
+    env.LF = Math.floor(((env.VIT || 0) + (env.END || 0) + (env.VIG || 0)) / 2);
+    env.FINAL_LF = env.LF;
+
+    return { sim, totalPool, spent, remPool, cloneStats, env };
+  }
+
+  function renderSandbox(container) {
+    if (!sandboxState) initSandboxFromCurrent();
+    const pr = state.progression;
+    const realEnv = getBaseStatEnv();
+    const targetTr = sandboxState.targetGradeIdx * XP_RANKS.length + sandboxState.targetRankIdx;
+    const targetMaxLvl = getMaxLevelForRank(pr, targetTr);
+    sandboxState.targetLevel = Math.max(1, Math.min(targetMaxLvl, sandboxState.targetLevel));
+
+    const { sim, totalPool, spent, remPool, cloneStats, env: sbEnv } = buildSandboxEnvAndStats();
+    const bonusPct = Number(sandboxState.bonusDmgPct) || 0;
+
+    const allocGroups = [
+      { id: 'physical', title: 'Vitality & Physical Stats (Physical Pool)', keys: ['VIT', 'PM', 'END', 'SPD', 'WP'], pool: 'physical' },
+      { id: 'magical', title: 'Magical Stats (Magical Pool)', keys: ['MP', 'FLOW', 'OUT'], pool: 'magical' },
+      { id: 'application', title: 'Application Stats (Application Pool)', keys: ['STL', 'IQ', 'CHA', 'PER', 'VIG', 'AGI'], pool: 'application' }
+    ];
+
+    const allocHtml = allocGroups.map(grp => {
+      const rows = grp.keys.map(k => {
+        const st = cloneStats.find(x => x.key === k);
+        if (!st) return '';
+        const add = Math.max(0, Math.floor(Number(sandboxState.addedBase[k]) || 0));
+        const realVal = realEnv[k] || 0;
+        const sbVal = sbEnv[k] || 0;
+        const delta = sbVal - realVal;
+        return `
+          <div class="sandbox-stat-row ${add > 0 ? 'changed' : ''}">
+            <div>
+              <div style="font-weight:600; font-size:13px;">${escHtml(st.name)} <span class="xs mono muted">${k}</span></div>
+              <div class="xs mono muted">${fmtNum(realVal)} → <strong style="color:var(--text);">${fmtNum(sbVal)}</strong>${delta > 0 ? ` <span class="sandbox-delta">(+${fmtNum(delta)})</span>` : ''}</div>
+            </div>
+            <div class="row" style="gap:4px;">
+              <span class="xs muted">+</span>
+              <input type="number" min="0" class="mono small" data-sb-add="${k}" value="${add}" style="width:82px; padding:5px 7px;">
+            </div>
+            <div class="row" style="gap:4px; flex-wrap:wrap;">
+              <button type="button" class="sm" data-sb-bump="${k}" data-amt="100">+100</button>
+              <button type="button" class="sm" data-sb-bump="${k}" data-amt="500">+500</button>
+              <button type="button" class="sm" data-sb-max="${k}" data-pool="${grp.pool}">Max</button>
+              ${add > 0 ? `<button type="button" class="sm ghost" data-sb-clr="${k}">0</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+      return `
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <div class="card-title">${grp.title}</div>
+            <span class="badge ${remPool[grp.pool] < 0 ? 'err' : 'ok'} mono">Left: ${fmtNum(remPool[grp.pool])}</span>
+          </div>
+          <div class="stack" style="gap:6px;">${rows}</div>
+        </div>`;
+    }).join('');
+
+    const movesCompareHtml = state.moves.map((m, idx) => {
+      const rReal = evalFormula(m.dmgFormula, realEnv, null);
+      const rSb = evalFormula(m.dmgFormula, sbEnv, null);
+      const baseReal = rReal.ok ? Math.floor(rReal.value) : 0;
+      const baseSb = rSb.ok ? Math.floor(rSb.value) : 0;
+      const realDmg = bonusPct ? Math.floor(baseReal * (1 + bonusPct / 100)) : baseReal;
+      const sbDmg = bonusPct ? Math.floor(baseSb * (1 + bonusPct / 100)) : baseSb;
+      const diff = sbDmg - realDmg;
+      const pctDiff = realDmg > 0 ? Math.floor((diff / realDmg) * 100) : 0;
+
+      const isDual = m.costType === 'Flow & Endurance';
+      const costStat = m.costType === 'Endurance' ? 'END' : ((m.costType === 'Flow' || isDual) ? 'FLOW' : null);
+      const cSb = evalFormula(m.costFormula, sbEnv, costStat);
+      const cSbEnd = isDual ? evalFormula(m.costFormula, sbEnv, 'END') : null;
+      const costTxt = cSb.ok ? (isDual && cSbEnd && cSbEnd.ok ? `${fmtNum(cSb.value)}F + ${fmtNum(cSbEnd.value)}S` : `${fmtNum(cSb.value)} ${m.costType}`) : '—';
+
+      return `
+        <div class="sandbox-move-row ${diff > 0 ? 'boosted' : ''}">
+          <div style="min-width:0;">
+            <div class="row" style="gap:6px;">
+              <span class="badge ${m.category}">${escHtml(m.category)}</span>
+              <strong class="small" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">M${idx + 1}. ${escHtml(m.shortName || m.name)}</strong>
+            </div>
+            <div class="xs mono muted" style="margin-top:2px;">Cost: ${escHtml(costTxt)} • Real: ${realDmg > 0 ? fmtNum(realDmg) : 'UTIL'}</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div class="mono" style="font-size:16px; font-weight:800; color:${sbDmg > 0 ? 'var(--crimson)' : 'var(--text-muted)'};">${sbDmg > 0 ? fmtNum(sbDmg) : 'UTIL'}</div>
+            ${diff > 0 ? `<div class="sandbox-delta">+${fmtNum(diff)} (+${pctDiff}%)</div>` : '<div class="xs muted">No change</div>'}
+          </div>
+        </div>`;
+    }).join('');
+
+    const targetLabel = `${XP_GRADES[sandboxState.targetGradeIdx]} ${XP_RANKS[sandboxState.targetRankIdx]} | Lvl.${sandboxState.targetLevel} / ${targetMaxLvl}`;
+
+    container.innerHTML = `
+      <div class="sandbox-banner">
+        <div class="sandbox-banner-txt"><strong>ISOLATED BUILD LAB</strong> — Experiment freely with future levels, rank-ups, point splits, and move damage. Nothing here touches your real Profile, XP, or Cloud Save.</div>
+        <div class="row" style="gap:6px;">
+          <button type="button" class="sm" id="btnSbRefund">Refund Spent Points</button>
+          <button type="button" class="sm danger" id="btnSbResetAll">${ICO.refresh} Reset to Real Sheet</button>
+        </div>
+      </div>
+
+      <div class="grid-calc">
+        <div class="stack">
+          <!-- Target Level / Rank Simulator -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div>
+                <div class="card-title">1. Simulate Target Level &amp; Rank</div>
+                <div class="xs muted">Real: <strong class="mono">${escHtml(state.profile.grade)}</strong> → Target: <strong class="mono" style="color:var(--purple);">${escHtml(targetLabel)}</strong></div>
+              </div>
+              <span class="badge ok mono">+${sim.levelsSim} Lvls${sim.ranksSim ? ' • +' + sim.ranksSim + ' Ranks' : ''}</span>
+            </div>
+            <div class="grid-3" style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+              <div class="field"><label>Target Grade</label>
+                <select id="sbGrade">${XP_GRADES.map((g, i) => `<option value="${i}" ${sandboxState.targetGradeIdx === i ? 'selected' : ''}>${g}</option>`).join('')}</select>
+              </div>
+              <div class="field"><label>Target Rank</label>
+                <select id="sbRank">${XP_RANKS.map((r, i) => `<option value="${i}" ${sandboxState.targetRankIdx === i ? 'selected' : ''}>${r} (${getMaxLevelForRank(pr, sandboxState.targetGradeIdx * 10 + i)} lvls)</option>`).join('')}</select>
+              </div>
+              <div class="field"><label>Level (1–${targetMaxLvl})</label>
+                <input type="number" id="sbLvl" class="mono" min="1" max="${targetMaxLvl}" value="${sandboxState.targetLevel}">
+              </div>
+            </div>
+            <div class="row" style="gap:6px; margin-top:10px; flex-wrap:wrap;">
+              <button type="button" class="sm" id="btnSbPlus1">+1 Level</button>
+              <button type="button" class="sm" id="btnSbPlus5">+5 Levels</button>
+              <button type="button" class="sm primary" id="btnSbNextRank">Next Rank Up</button>
+              <button type="button" class="sm" id="btnSbNextGrade">Next Grade Up</button>
+            </div>
+            <div class="sandbox-pool-strip">
+              <div class="sandbox-pool-card">
+                <div class="lbl">Physical Pool Left</div>
+                <div class="num" style="${remPool.physical < 0 ? 'color:var(--crimson);' : ''}">${fmtNum(remPool.physical)}</div>
+                <div class="sub">Total ${fmtNum(totalPool.physical)} (+${fmtNum(sim.earned.physical)} sim)</div>
+              </div>
+              <div class="sandbox-pool-card">
+                <div class="lbl">Magical Pool Left</div>
+                <div class="num" style="${remPool.magical < 0 ? 'color:var(--crimson);' : ''}">${fmtNum(remPool.magical)}</div>
+                <div class="sub">Total ${fmtNum(totalPool.magical)} (+${fmtNum(sim.earned.magical)} sim)</div>
+              </div>
+              <div class="sandbox-pool-card">
+                <div class="lbl">Application Pool Left</div>
+                <div class="num" style="${remPool.application < 0 ? 'color:var(--crimson);' : ''}">${fmtNum(remPool.application)}</div>
+                <div class="sub">Total ${fmtNum(totalPool.application)} (+${fmtNum(sim.earned.application)} sim)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Derived Vitals Preview -->
+          <div class="card">
+            <div class="card-head" style="margin-bottom:8px;"><div class="card-title">2. Auto-Derived Vitals Preview</div><span class="xs muted">Updates live from VIT / END / VIG</span></div>
+            <div class="xp-stat-strip" style="margin-top:0;">
+              <div class="xp-stat-tile"><div class="lbl">H.P (2× VIT)</div><div class="val">${fmtNum(sbEnv.HP)} ${sbEnv.HP > realEnv.HP ? `<span class="sandbox-delta">+${fmtNum(sbEnv.HP - realEnv.HP)}</span>` : ''}</div></div>
+              <div class="xp-stat-tile"><div class="lbl">Block Posture (4× VIT)</div><div class="val">${fmtNum(sbEnv.BP)} ${sbEnv.BP > realEnv.BP ? `<span class="sandbox-delta">+${fmtNum(sbEnv.BP - realEnv.BP)}</span>` : ''}</div></div>
+              <div class="xp-stat-tile"><div class="lbl">Life Force</div><div class="val">${fmtNum(sbEnv.LF)} ${sbEnv.LF > realEnv.LF ? `<span class="sandbox-delta">+${fmtNum(sbEnv.LF - realEnv.LF)}</span>` : ''}</div></div>
+            </div>
+          </div>
+
+          <!-- Stat Allocator -->
+          ${allocHtml}
+        </div>
+
+        <!-- RIGHT STICKY: LIVE MOVE DAMAGE COMPARISON -->
+        <div class="stack sticky-col">
+          <div class="card">
+            <div class="card-head" style="margin-bottom:8px;">
+              <div>
+                <div class="card-title">3. Simulated Move Damage</div>
+                <div class="xs muted">Real vs. Sandbox across all ${state.moves.length} moves</div>
+              </div>
+              <div class="row" style="gap:5px;">
+                <span class="xs muted">Test Buff %:</span>
+                <input type="number" id="sbBonusPct" class="mono small" value="${bonusPct}" style="width:68px; padding:4px 6px;" placeholder="0">
+              </div>
+            </div>
+            <div class="preset-pill-row" style="margin-bottom:10px; margin-top:0;">
+              ${[0, 25, 50, 75, 100].map(p => `<button type="button" class="preset-pill" data-sb-bpct="${p}">${p === 0 ? 'Base (0%)' : '+' + p + '%'}</button>`).join('')}
+            </div>
+            <div class="stack" style="gap:7px;">${movesCompareHtml}</div>
+          </div>
+        </div>
+      </div>`;
+
+    // Bind controls (ZERO calls to saveState!)
+    container.querySelector('#btnSbResetAll').addEventListener('click', () => { initSandboxFromCurrent(); render(); showToast('Sandbox reset to real sheet'); });
+    container.querySelector('#btnSbRefund').addEventListener('click', () => { sandboxState.addedBase = {}; render(); showToast('Refunded all sandbox points'); });
+    container.querySelector('#sbGrade').addEventListener('change', e => { sandboxState.targetGradeIdx = Number(e.target.value) || 0; render(); });
+    container.querySelector('#sbRank').addEventListener('change', e => { sandboxState.targetRankIdx = Number(e.target.value) || 0; render(); });
+    container.querySelector('#sbLvl').addEventListener('change', e => { sandboxState.targetLevel = Math.max(1, Math.min(targetMaxLvl, Number(e.target.value) || 1)); render(); });
+
+    const stepTargetLevels = count => {
+      for (let i = 0; i < count; i++) {
+        const tr = sandboxState.targetGradeIdx * XP_RANKS.length + sandboxState.targetRankIdx;
+        const maxL = getMaxLevelForRank(pr, tr);
+        if (sandboxState.targetLevel >= maxL) {
+          if (sandboxState.targetRankIdx + 1 >= XP_RANKS.length) {
+            if (sandboxState.targetGradeIdx + 1 < XP_GRADES.length) { sandboxState.targetGradeIdx++; sandboxState.targetRankIdx = 0; sandboxState.targetLevel = 1; }
+          } else { sandboxState.targetRankIdx++; sandboxState.targetLevel = 1; }
+        } else { sandboxState.targetLevel++; }
+      }
+      render();
+    };
+    container.querySelector('#btnSbPlus1').addEventListener('click', () => stepTargetLevels(1));
+    container.querySelector('#btnSbPlus5').addEventListener('click', () => stepTargetLevels(5));
+    container.querySelector('#btnSbNextRank').addEventListener('click', () => {
+      if (sandboxState.targetRankIdx + 1 >= XP_RANKS.length) {
+        if (sandboxState.targetGradeIdx + 1 < XP_GRADES.length) { sandboxState.targetGradeIdx++; sandboxState.targetRankIdx = 0; sandboxState.targetLevel = 1; }
+      } else { sandboxState.targetRankIdx++; sandboxState.targetLevel = 1; }
+      render();
+    });
+    container.querySelector('#btnSbNextGrade').addEventListener('click', () => {
+      if (sandboxState.targetGradeIdx + 1 < XP_GRADES.length) { sandboxState.targetGradeIdx++; sandboxState.targetRankIdx = 0; sandboxState.targetLevel = 1; render(); }
+    });
+
+    container.querySelectorAll('[data-sb-add]').forEach(el => el.addEventListener('change', () => {
+      sandboxState.addedBase[el.dataset.sbAdd] = Math.max(0, Math.floor(Number(el.value) || 0)); render();
+    }));
+    container.querySelectorAll('[data-sb-bump]').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.sbBump, amt = Number(btn.dataset.amt) || 0;
+      sandboxState.addedBase[k] = Math.max(0, (Number(sandboxState.addedBase[k]) || 0) + amt); render();
+    }));
+    container.querySelectorAll('[data-sb-max]').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.sbMax, pool = btn.dataset.pool;
+      const avail = Math.max(0, remPool[pool] || 0);
+      if (avail > 0) { sandboxState.addedBase[k] = (Number(sandboxState.addedBase[k]) || 0) + avail; render(); }
+    }));
+    container.querySelectorAll('[data-sb-clr]').forEach(btn => btn.addEventListener('click', () => {
+      sandboxState.addedBase[btn.dataset.sbClr] = 0; render();
+    }));
+    container.querySelector('#sbBonusPct').addEventListener('change', e => { sandboxState.bonusDmgPct = Number(e.target.value) || 0; render(); });
+    container.querySelectorAll('[data-sb-bpct]').forEach(btn => btn.addEventListener('click', () => { sandboxState.bonusDmgPct = Number(btn.dataset.sbBpct) || 0; render(); }));
   }
 
   // ===== GLOBAL CONTROLS =====
